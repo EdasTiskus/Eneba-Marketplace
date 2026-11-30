@@ -17,7 +17,9 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    // This project is Postgres-only (pg_trgm search, row locking), so a
+    // missing DB_CONNECTION must never silently fall back to SQLite.
+    'default' => env('DB_CONNECTION', 'pgsql'),
 
     /*
     |--------------------------------------------------------------------------
