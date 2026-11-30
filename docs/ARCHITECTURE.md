@@ -137,3 +137,22 @@ docs/                     this file, exported agent chat log
 **Frontend libraries:** `react-router` (routing), TanStack Query (server data fetching and caching), React Context + `localStorage` for cart and auth (no Redux), **CSS Modules** + CSS variables for styling (plain CSS, scoped per component).
 
 **Hosting caveat:** Render's free tier sleeps after ~15 min idle (first request takes ~30–60 s) and Neon auto-suspends. The frontend shows a "waking up the server…" state.
+
+## Deployment
+
+| Part | Host | URL |
+|---|---|---|
+| Frontend | Vercel (root dir `frontend`) | https://eneba-marketplace-indol.vercel.app |
+| API | Render, Docker, Frankfurt (root dir `backend`) | https://eneba-marketplace-api-vpge.onrender.com |
+| Database | Neon, Frankfurt: Default branch = production, `dev` branch = local | — |
+
+- Every push to `main` redeploys both Render and Vercel.
+- The container's `entrypoint.sh` runs `config:cache`, `route:cache` and `migrate --force` on every start, so **changing an env var on Render needs a redeploy** to take effect.
+- Render env vars: `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `LOG_CHANNEL=stderr`, `DB_CONNECTION=pgsql`, `DB_URL` (Neon direct), `DB_SSLMODE=require`, `FRONTEND_URLS` (Vercel origin only, no trailing slash).
+- Vercel env var: `VITE_API_URL` (Render URL). Not secret: `VITE_*` values are compiled into the public bundle.
+- Proxy trust: Render's load balancer terminates HTTPS. Laravel trusts only `X-Forwarded-For` and `X-Forwarded-Proto` (not Host/Port/Prefix), so the client IP is best effort and never the only security check.
+
+### Lessons from day 1
+
+- **Neon pooler vs. PHP:** through Neon's PgBouncer pooler, PDO's SQL-level `DEALLOCATE` fails silently and aborts the surrounding transaction, which broke migrations. We use the **direct** connection: one instance opens far fewer connections than Neon's limit. *Scaling path:* with many instances or serverless, run the app through the pooler with `PDO::ATTR_EMULATE_PREPARES` and keep the direct URL for migrations.
+- **Silent config fallback:** the first Render deploy had no `DB_CONNECTION` and the wrong branch in `DB_URL`; it "worked" against the dev database. Found from an odd "Nothing to migrate" log on a fresh database. Fixed the URL and changed the default connection to `pgsql` so a missing variable can't silently switch databases.
