@@ -14,5 +14,11 @@ php artisan route:cache
 # Apply any new database migrations. --force is required in production.
 php artisan migrate --force
 
+# Optional demo data. Only when SEED_DEMO_DATA=true is set on Render.
+# The seeder skips itself if products already exist, so restarts are safe.
+if [ "${SEED_DEMO_DATA:-false}" = "true" ]; then
+    php artisan db:seed --force
+fi
+
 # Hand over to Apache in the foreground (keeps the container alive).
 exec apache2-foreground
