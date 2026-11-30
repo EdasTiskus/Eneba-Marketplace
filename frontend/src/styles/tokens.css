@@ -1,0 +1,37 @@
+/*
+  Design tokens: the single source of truth for colours, spacing and type.
+  Components use var(--token) instead of hardcoding values.
+  PROVISIONAL values: to be sampled from eneba.com during the styling pass.
+*/
+:root {
+  --color-bg: #1b0b3d;
+  --color-surface: #2a1660;
+  --color-text: #ffffff;
+  --color-text-muted: #b9b0d6;
+  --color-accent: #ffd23f;
+  --color-success: #3ddc84;
+  --color-danger: #ff5c5c;
+
+  --radius: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+}

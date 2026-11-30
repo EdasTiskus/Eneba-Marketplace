@@ -1,0 +1,11 @@
+# Root ignores. backend/ and frontend/ each have their own .gitignore too.
+
+# Local Claude Code settings (machine-specific permissions)
+.claude/settings.local.json
+.claude/launch.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
