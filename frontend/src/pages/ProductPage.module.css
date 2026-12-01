@@ -1,0 +1,185 @@
+.back {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--color-text);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(200px, 320px) 1fr;
+  gap: var(--space-5);
+}
+
+@media (max-width: 700px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.badges span {
+  padding: var(--space-1) var(--space-2);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.priceBox {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.from {
+  color: var(--color-text-muted);
+}
+
+.price {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--color-accent);
+}
+
+.discount {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.discount s {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.soldOut {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.description {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.offers {
+  margin-top: var(--space-5);
+}
+
+.offers h2 {
+  font-size: 22px;
+}
+
+.offerList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.offer {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+@media (max-width: 600px) {
+  .offer {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.offerEmpty {
+  opacity: 0.5;
+}
+
+.seller {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sellerName {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.best {
+  padding: 1px var(--space-2);
+  border-radius: 4px;
+  background: var(--color-success);
+  color: #0b2a17;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.sellerMeta,
+.stock {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.offerPrice {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.buy {
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: #1b0b3d;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.buy:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.notFound {
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.notFound a {
+  color: var(--color-accent);
+}

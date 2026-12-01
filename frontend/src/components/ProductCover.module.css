@@ -1,0 +1,41 @@
+.cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4; /* portrait, like Eneba's cards */
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.large {
+  max-width: 320px;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-3);
+  overflow: hidden;
+}
+
+.platform {
+  align-self: flex-start;
+  padding: 2px var(--space-2);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.large .title {
+  font-size: 30px;
+}
