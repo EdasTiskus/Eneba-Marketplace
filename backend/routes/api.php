@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\FilterController;
+use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +38,14 @@ Route::get('/health', function () {
 Route::get('/filters', FilterController::class);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{slug}', [ProductController::class, 'show']);
+
+// Homepage (public): the layout, then one endpoint per block.
+Route::prefix('home')->group(function () {
+    Route::get('/', [HomeController::class, 'layout']);
+    Route::get('/banners', [HomeController::class, 'banners']);
+    Route::get('/best-sellers', [HomeController::class, 'bestSellers']);
+    Route::get('/deals', [HomeController::class, 'deals']);
+});
 
 // Cart (public: the cart itself lives in the browser; this prices it).
 Route::post('/cart/quote', [CartController::class, 'quote'])->middleware('throttle:60,1');

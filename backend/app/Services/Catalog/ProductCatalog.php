@@ -46,7 +46,7 @@ class ProductCatalog
         // WHERE/ORDER BY like a normal column (Postgres can't filter on a
         // computed SELECT alias in the same query level).
         $query = Product::query()
-            ->fromSub($this->productsWithPrices(), 'products')
+            ->fromSub($this->pricedProducts(), 'products')
             ->select('products.*')
             ->with(['platform', 'region']);   // eager load: avoids N+1 queries
 
@@ -236,7 +236,7 @@ class ProductCatalog
     public function filters(): array
     {
         $prices = DB::query()
-            ->fromSub($this->productsWithPrices(), 'p')
+            ->fromSub($this->pricedProducts(), 'p')
             ->selectRaw('min(price_cents) as min, max(price_cents) as max')
             ->first();
 
@@ -260,8 +260,12 @@ class ProductCatalog
         ];
     }
 
-    /** products.* plus price_cents (cheapest sellable offer) and offers_count (active offers). */
-    private function productsWithPrices(): Builder
+    /**
+     * products.* plus price_cents (cheapest sellable offer) and offers_count
+     * (active offers). Public so the homepage blocks (deals, best sellers) use
+     * the exact same price rule as the store.
+     */
+    public function pricedProducts(): Builder
     {
         // whereHas + the sellable() scope -> "EXISTS (select ... from product_keys ...)".
         // Reusing the scope keeps ONE definition of "sellable" (incl. expired reservations).

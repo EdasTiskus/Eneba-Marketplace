@@ -20,5 +20,6 @@ class DatabaseSeeder extends Seeder
         $this->call(CatalogSeeder::class);      // skips if products already exist
         $this->call(SearchAliasSeeder::class);  // idempotent, also updates existing catalogs
         $this->call(DemoUserSeeder::class);     // only if DEMO_USER_PASSWORD is set
+        $this->call(HomeSeeder::class);         // skips if a homepage layout exists
     }
 }
