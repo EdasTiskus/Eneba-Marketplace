@@ -58,9 +58,12 @@
   gap: var(--space-1);
   font-size: 14px;
   font-weight: 600;
+  min-width: 0; /* grid/flex items don't shrink below their content by default */
 }
 
 .field input {
+  width: 100%;
+  min-width: 0; /* inputs have a ~20-character default width; let them fit the column */
   padding: var(--space-2) var(--space-3);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 6px;

@@ -41,12 +41,15 @@ export function ProductPage() {
         <ProductCover title={p.title} platform={p.platform.name} imageUrl={p.cover_image_url} size="large" />
 
         <div className={styles.info}>
-          <h1 className={styles.title}>{p.title}</h1>
-          <div className={styles.badges}>
-            <span>{p.platform.name}</span>
-            <span>{p.region.name}</span>
-            <span>{p.type_label}</span>
-            {p.release_date && <span>Released {new Date(p.release_date).getFullYear()}</span>}
+          {/* Title + badges stay together: on phones they sit next to the small cover. */}
+          <div className={styles.heading}>
+            <h1 className={styles.title}>{p.title}</h1>
+            <div className={styles.badges}>
+              <span>{p.platform.name}</span>
+              <span>{p.region.name}</span>
+              <span>{p.type_label}</span>
+              {p.release_date && <span>Released {new Date(p.release_date).getFullYear()}</span>}
+            </div>
           </div>
 
           <div className={styles.priceBox}>

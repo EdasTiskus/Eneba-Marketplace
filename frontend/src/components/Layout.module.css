@@ -21,6 +21,17 @@
   gap: var(--space-5);
 }
 
+.searchSlot {
+  flex: 1;
+  min-width: 0; /* let the search shrink instead of pushing the nav off-screen */
+  display: flex;
+  justify-content: center;
+}
+
+.logo {
+  white-space: nowrap;
+}
+
 .logo {
   color: var(--color-text);
   text-decoration: none;
@@ -106,4 +117,38 @@
   text-align: center;
   color: var(--color-text-muted);
   font-size: 13px;
+}
+
+/* Phones: two header rows. Row 1 = logo + nav, row 2 = full-width search.
+   Before this, one non-wrapping row made the nav 582px wide on a 375px
+   screen: the search shrank to a square and the page scrolled sideways. */
+@media (max-width: 760px) {
+  .headerInner {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .searchSlot {
+    order: 3;          /* after the nav, i.e. on its own row */
+    flex-basis: 100%;
+  }
+
+  .logo {
+    font-size: 20px;
+  }
+
+  .logoSub,
+  .userName {
+    display: none;     /* "Log out" stays; the name is a nice-to-have */
+  }
+
+  .nav {
+    gap: var(--space-3);
+    font-size: 14px;
+  }
+
+  .main {
+    padding: var(--space-3) var(--space-3) var(--space-5);
+  }
 }

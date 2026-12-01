@@ -15,13 +15,13 @@
   gap: var(--space-5);
 }
 
-@media (max-width: 700px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-.info {
+.heading {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -196,4 +196,39 @@
 
 .notFound a {
   color: var(--color-accent);
+}
+
+/* Phones: small cover next to the title, so price and sellers are visible
+   without scrolling past a full-screen cover first.
+   Kept at the END of the file on purpose: with equal specificity the later
+   rule wins, so these overrides must come after the base rules (.info etc.). */
+@media (max-width: 700px) {
+  .hero {
+    grid-template-columns: 110px 1fr;
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .price {
+    font-size: 26px;
+  }
+
+  /* .info's children become grid cells: heading next to the cover,
+     price box and description across the full width below. */
+  .info {
+    display: contents;
+  }
+
+  .priceBox,
+  .description {
+    grid-column: 1 / -1;
+  }
+
+  .offer {
+    grid-template-columns: 1fr auto;
+  }
 }

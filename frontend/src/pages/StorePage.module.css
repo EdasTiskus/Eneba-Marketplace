@@ -4,12 +4,6 @@
   gap: var(--space-4);
 }
 
-@media (max-width: 760px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-}
-
 .toolbar {
   display: flex;
   align-items: center;
@@ -24,7 +18,8 @@
   font-size: 28px;
   display: flex;
   align-items: baseline;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
 }
 
 .total {
@@ -40,6 +35,35 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Only visible on phones (see media query). */
+.filtersToggle {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filterCount {
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: #1b0b3d;
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .sort {
@@ -83,4 +107,43 @@
   color: #1b0b3d;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* Phones: one column, products first; filters collapse behind the button. */
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filtersToggle {
+    display: inline-flex;
+  }
+
+  .sortLabel {
+    display: none; /* the select's value already says what it is */
+  }
+
+  .filters {
+    display: none;
+  }
+
+  .filtersOpen {
+    display: block;
+  }
+
+  /* Two cards per row on a phone instead of one huge card. */
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
 }

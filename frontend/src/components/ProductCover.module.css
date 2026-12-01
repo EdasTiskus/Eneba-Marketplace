@@ -4,6 +4,10 @@
   aspect-ratio: 3 / 4; /* portrait, like Eneba's cards */
   border-radius: var(--radius);
   object-fit: cover;
+  /* Makes this element a "container": text inside can be sized relative to
+     the cover's OWN width (cqi units), so the same component works as a
+     small card, a narrow mobile cover and the big desktop cover. */
+  container-type: inline-size;
 }
 
 .large {
@@ -14,28 +18,40 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: var(--space-3);
+  gap: var(--space-2);
+  padding: clamp(8px, 7cqi, 16px);
   overflow: hidden;
 }
 
 .platform {
   align-self: flex-start;
+  /* Leave room for the discount badge on cards; long names get "…". */
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 2px var(--space-2);
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.35);
-  font-size: 11px;
+  font-size: clamp(9px, 5.5cqi, 11px);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
+/* Thumbnail size (e.g. the cart): no room for text, the gradient is enough. */
+@container (max-width: 80px) {
+  .title,
+  .platform {
+    display: none;
+  }
+}
+
 .title {
-  font-size: 20px;
+  /* 11% of the cover's width, between 12px and 30px. */
+  font-size: clamp(12px, 11cqi, 30px);
   font-weight: 800;
   line-height: 1.15;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-.large .title {
-  font-size: 30px;
+  overflow-wrap: anywhere;
 }

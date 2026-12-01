@@ -9,7 +9,7 @@ import styles from './Layout.module.css';
 // the page that matches the current URL.
 export function Layout() {
   const { user, status, logout } = useAuth();
-  const { count } = useCart();
+  const { count, clear: clearCart } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -25,7 +25,10 @@ export function Layout() {
             eneba<span className={styles.logoDot}>.</span>
             <span className={styles.logoSub}>marketplace</span>
           </Link>
-          <SearchBar />
+          {/* Own wrapper so CSS can move the search to its own row on phones. */}
+          <div className={styles.searchSlot}>
+            <SearchBar />
+          </div>
           <nav className={styles.nav}>
             <NavLink to="/store" className={({ isActive }) => (isActive ? styles.active : undefined)}>
               Store
@@ -48,6 +51,11 @@ export function Layout() {
                     // Leave the page first: on a protected page (checkout), clearing
                     // auth first would make it redirect to /login before we navigate.
                     navigate('/store');
+                    // The cart lives in the browser, not the account: clear it on an
+                    // explicit logout so the next person on this computer doesn't
+                    // see it. (A guest cart still carries over INTO a login, and an
+                    // expired token keeps the cart: same person, same computer.)
+                    clearCart();
                     void logout();
                   }}
                 >
