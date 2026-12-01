@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\FilterController;
+use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +30,11 @@ Route::get('/health', function () {
         ], 503);
     }
 });
+
+// Catalog (public).
+Route::get('/filters', FilterController::class);
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{slug}', [ProductController::class, 'show']);
 
 // Returns the signed-in user. 'auth:sanctum' rejects requests without a valid token (401).
 Route::get('/user', function (Request $request) {

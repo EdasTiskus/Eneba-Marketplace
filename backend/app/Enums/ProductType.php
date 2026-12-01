@@ -9,4 +9,14 @@ enum ProductType: string
     case Game = 'game';
     case Dlc = 'dlc';
     case GiftCard = 'gift_card';
+
+    /** Human-readable name for filters and badges. */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Game => 'Game',
+            self::Dlc => 'DLC',
+            self::GiftCard => 'Gift card',
+        };
+    }
 }
