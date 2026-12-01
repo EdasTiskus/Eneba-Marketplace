@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { useAuth } from '../features/auth/useAuth';
@@ -16,6 +16,8 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<ApiError | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Direct handle on the password <input>, to move the cursor back into it.
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   // Already signed in (e.g. opened /login in a new tab): go straight on.
   if (status === 'authenticated') return <Navigate to={redirectTo} replace />;
@@ -29,6 +31,10 @@ export function LoginPage() {
       navigate(redirectTo, { replace: true }); // back to where the user was (e.g. checkout)
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(0, 'Could not reach the server. Please try again.'));
+      // Failed attempt: clear the password (keep the email) and put the cursor
+      // back in the password field, ready for the next try.
+      setPassword('');
+      passwordRef.current?.focus();
     } finally {
       setSubmitting(false);
     }
@@ -51,7 +57,14 @@ export function LoginPage() {
 
         <label className={styles.field}>
           Password
-          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <input
+            ref={passwordRef}
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
           {error?.field('password') && <span className={styles.fieldError}>{error.field('password')}</span>}
         </label>
 
