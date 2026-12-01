@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\LuhnCardNumber;
 use App\Services\Payments\PaymentCard;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -26,7 +27,8 @@ class PayOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'card_number' => ['required', 'digits:16'],
+            // Format + checksum first: a typo is "invalid", not "declined".
+            'card_number' => ['required', 'digits:16', new LuhnCardNumber],
             'exp_month' => ['required', 'integer', 'between:1,12'],
             'exp_year' => ['required', 'integer', 'between:2000,2100'],
             'cvc' => ['required', 'digits_between:3,4'],

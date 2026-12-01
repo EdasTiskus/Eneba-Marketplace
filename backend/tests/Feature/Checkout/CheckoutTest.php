@@ -218,6 +218,11 @@ class CheckoutTest extends TestCase
         $orderId = $this->placeOrder([[$offer, 1]])->json('data.id');
         $this->postJson("/api/orders/{$orderId}/pay", [...self::SUCCESS_CARD, 'card_number' => '4242'])
             ->assertUnprocessable()->assertJsonValidationErrors('card_number');
+        // Fails the Luhn checksum: rejected as invalid, never sent to the gateway.
+        $this->postJson("/api/orders/{$orderId}/pay", [...self::SUCCESS_CARD, 'card_number' => '1111 1111 1111 1111'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.card_number.0', 'Invalid card number. Please check the digits.');
+        $this->getJson("/api/orders/{$orderId}")->assertJsonPath('data.status', 'pending');   // still payable
         $this->postJson("/api/orders/{$orderId}/pay", [...self::SUCCESS_CARD, 'exp_month' => 1, 'exp_year' => 2020])
             ->assertUnprocessable()->assertJsonValidationErrors('exp_month');
         $this->assertSame(0, $this->charges);
