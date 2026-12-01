@@ -1,0 +1,188 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* ---- Banner carousel ---- */
+.banner {
+  position: relative;
+  min-height: 260px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  transition: background 0.4s ease;
+}
+
+.bannerText {
+  max-width: 560px;
+  padding: var(--space-5);
+}
+
+.bannerText h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 34px;
+  line-height: 1.1;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.bannerText p {
+  margin: 0 0 var(--space-4);
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.cta {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: #1b0b3d;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.dots {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  gap: var(--space-2);
+}
+
+.dots button {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+
+.dots .dotActive {
+  background: var(--color-accent);
+}
+
+/* ---- Product rows ---- */
+.rowHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--space-3);
+}
+
+.rowHeader h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.rowHeader a {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.cardSlot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardSlot > a {
+  flex: 1;
+}
+
+.soldBadge {
+  margin-top: var(--space-1);
+  color: var(--color-success);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---- Loading placeholders ---- */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-surface), rgba(255, 255, 255, 0.06), var(--color-surface));
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+.cardSkeleton {
+  aspect-ratio: 3 / 5;
+  border-radius: var(--radius);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Tablets: 3 cards */
+@media (max-width: 1000px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Phones: a swipeable row instead of a grid (like app stores). */
+@media (max-width: 760px) {
+  .home {
+    gap: var(--space-4);
+  }
+
+  .banner {
+    min-height: 220px;
+  }
+
+  .bannerText {
+    padding: var(--space-4) var(--space-3) var(--space-5);
+  }
+
+  .bannerText h2 {
+    font-size: 24px;
+  }
+
+  .bannerText p {
+    font-size: 14px;
+  }
+
+  .dots {
+    right: var(--space-3);
+    bottom: var(--space-3);
+  }
+
+  .rowHeader h2 {
+    font-size: 20px;
+  }
+
+  .cards {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+
+  .cardSlot,
+  .cardSkeleton {
+    flex: 0 0 44%;
+    scroll-snap-align: start;
+  }
+}

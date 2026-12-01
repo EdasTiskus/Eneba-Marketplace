@@ -1,13 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import { createBrowserRouter, RouterProvider } from 'react-router';
 import './styles/tokens.css';
 import { ApiError } from './api/client';
 import { Layout } from './components/Layout';
 import { AuthProvider } from './features/auth/AuthContext';
 import { RequireAuth } from './features/auth/RequireAuth';
 import { CartProvider } from './features/cart/CartContext';
+import { HomePage } from './pages/HomePage';
 import { StorePage } from './pages/StorePage';
 import { ProductPage } from './pages/ProductPage';
 import { CartPage } from './pages/CartPage';
@@ -36,7 +37,7 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <Navigate to="/store" replace /> }, // homepage comes later
+      { path: '/', element: <HomePage /> }, // backend-driven blocks
       { path: '/store', element: <StorePage /> },
       { path: '/products/:slug', element: <ProductPage /> },
       { path: '/cart', element: <CartPage /> },

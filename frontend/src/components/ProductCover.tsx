@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { gradientFor } from '../lib/colors';
 import styles from './ProductCover.module.css';
 
 type Props = {
@@ -7,15 +8,6 @@ type Props = {
   imageUrl: string | null;
   size?: 'card' | 'large';
 };
-
-// Small deterministic string hash -> the same title always gets the same color.
-function hueFor(text: string): number {
-  let hash = 0;
-  for (const char of text) {
-    hash = (hash * 31 + char.charCodeAt(0)) | 0; // | 0 keeps it a 32-bit integer
-  }
-  return Math.abs(hash) % 360;
-}
 
 // Shows the real cover if there is one and it loads; otherwise a generated
 // placeholder. So the catalog never depends on a third-party image CDN.
@@ -27,11 +19,10 @@ export function ProductCover({ title, platform, imageUrl, size = 'card' }: Props
     return <img className={className} src={imageUrl} alt={title} onError={() => setImageFailed(true)} />;
   }
 
-  const hue = hueFor(title);
   return (
     <div
       className={`${className} ${styles.placeholder}`}
-      style={{ background: `linear-gradient(160deg, hsl(${hue} 70% 45%), hsl(${(hue + 50) % 360} 65% 22%))` }}
+      style={{ background: gradientFor(title) }}
       role="img"
       aria-label={title}
     >
