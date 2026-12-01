@@ -21,12 +21,23 @@ use Illuminate\Support\Facades\DB;
  */
 class ProductCatalog
 {
-    public const SORTS = ['newest', 'price_asc', 'price_desc', 'discount', 'title'];
+    public const SORTS = ['relevance', 'newest', 'price_asc', 'price_desc', 'discount', 'title'];
 
     public const DEFAULT_SORT = 'newest';
 
     /**
-     * @param  array{platform?: list<string>, region?: list<string>, type?: list<string>,
+     * Minimum word_similarity for a typo to count as a match. Measured on the
+     * catalog: real typos scored 0.40-0.81 ("rign"->ring 0.40, "pallworld" 0.73),
+     * unrelated titles <= 0.20. 0.3 sits in the middle of that gap.
+     * Locked in by tests/Feature/SearchTest.php.
+     */
+    public const SIMILARITY_THRESHOLD = 0.3;
+
+    /** Words shorter than this only match the START of a word ("5" in "gta 5"). */
+    private const MIN_FUZZY_WORD_LENGTH = 3;
+
+    /**
+     * @param  array{q?: string, platform?: list<string>, region?: list<string>, type?: list<string>,
      *               price_min?: int, price_max?: int, in_stock?: bool, sort?: string}  $filters
      */
     public function list(array $filters, int $perPage = 24): LengthAwarePaginator
@@ -36,7 +47,10 @@ class ProductCatalog
         // computed SELECT alias in the same query level).
         $query = Product::query()
             ->fromSub($this->productsWithPrices(), 'products')
+            ->select('products.*')
             ->with(['platform', 'region']);   // eager load: avoids N+1 queries
+
+        $searching = $this->applySearch($query, (string) ($filters['q'] ?? ''));
 
         if (! empty($filters['platform'])) {
             $query->whereIn('platform_id', Platform::query()->whereIn('slug', $filters['platform'])->select('id'));
@@ -57,9 +71,138 @@ class ProductCatalog
             $query->where('price_cents', '<=', $filters['price_max']);
         }
 
-        $this->applySort($query, $filters['sort'] ?? self::DEFAULT_SORT);
+        // With a search term, best matches first unless the user picked a sort.
+        $sort = $filters['sort'] ?? ($searching ? 'relevance' : self::DEFAULT_SORT);
+        if ($sort === 'relevance' && ! $searching) {
+            $sort = self::DEFAULT_SORT;   // "relevance" means nothing without a query
+        }
+        $this->applySort($query, $sort);
 
         return $query->paginate($perPage)->withQueryString();
+    }
+
+    /**
+     * Typo-tolerant search on products.search_text (title + aliases, normalized).
+     * EVERY word of the query must match the product (AND), each one by:
+     *   - words under 3 characters: a whole word if numeric ("5" in "gta 5",
+     *     but "20" not in "2077"), else the start of a word ("el" -> "elden");
+     *   - words that occur exactly somewhere in the catalog: substring only
+     *     ("witch" in "the witcher 3", "steam" only matches Steam);
+     *   - other words (probably typos): substring OR trigram similarity
+     *     >= threshold ("cyberpnk" ~ "cyberpunk", "rign" ~ "ring").
+     * Why the exact-first rule: for short words a wrong word and a real typo
+     * score the same ("game"~"gate" 0.40, "rign"~"ring" 0.40, "steam"~"store"
+     * 0.33), so no single threshold separates them. Fuzzy is only a fallback.
+     *
+     * Adds a `relevance` column: similarity of the whole query, +1 when the exact
+     * phrase occurs (so "elden ring" ranks the game above unrelated matches).
+     *
+     * @return bool whether a search was applied
+     */
+    private function applySearch(Builder $query, string $rawQuery): bool
+    {
+        $words = SearchNormalizer::words($rawQuery);
+        if ($words === []) {
+            return false;
+        }
+
+        // Query understanding: "elden ring steam" = search "elden ring" on Steam.
+        // Platform/region names become filters instead of text to match, since
+        // titles don't contain them ("Elden Ring" has no "steam" in it).
+        $words = $this->extractPlatformAndRegionWords($query, $words);
+        if ($words === []) {
+            return false;   // e.g. just "steam": a pure filter, no text search left
+        }
+
+        $exactWords = $this->wordsFoundExactly($words);
+
+        foreach ($words as $word) {
+            if (mb_strlen($word) < self::MIN_FUZZY_WORD_LENGTH) {
+                // Postgres regex: \m = start of a word, \M = end of a word.
+                // Short numbers must match a whole word ("20" must not find "2077");
+                // short letters match a word start ("el" while typing "elden").
+                // $word is [a-z0-9] only (normalized), so it can't inject regex syntax.
+                $pattern = ctype_digit($word) ? '\m'.$word.'\M' : '\m'.$word;
+                $query->whereRaw('search_text ~ ?', [$pattern]);
+            } elseif (in_array($word, $exactWords, true)) {
+                $query->whereRaw('search_text like ?', ['%'.$word.'%']);
+            } else {
+                $query->where(fn (Builder $q) => $q
+                    ->whereRaw('search_text like ?', ['%'.$word.'%'])
+                    ->orWhereRaw('word_similarity(?, search_text) >= ?', [$word, self::SIMILARITY_THRESHOLD]));
+            }
+        }
+
+        $phrase = implode(' ', $words);
+        $query->selectRaw(
+            'word_similarity(?, search_text) + (case when search_text like ? then 1 else 0 end) as relevance',
+            [$phrase, '%'.$phrase.'%'],
+        );
+
+        return true;
+    }
+
+    /**
+     * Removes words that name a platform or region and applies them as filters.
+     * Single-word names only (steam, xbox, playstation, nintendo, global, europe):
+     * that covers what people realistically type. One query for both tables.
+     *
+     * @param  list<string>  $words
+     * @return list<string> the remaining words to search for
+     */
+    private function extractPlatformAndRegionWords(Builder $query, array $words): array
+    {
+        $rows = DB::select(
+            "select 'platform' as kind, id, name from platforms
+             union all
+             select 'region' as kind, id, name from regions",
+        );
+
+        $byName = [];
+        foreach ($rows as $row) {
+            $byName[SearchNormalizer::normalize($row->name)][] = $row;
+        }
+
+        $platformIds = $regionIds = [];
+        $remaining = [];
+        foreach ($words as $word) {
+            $matches = $byName[$word] ?? [];
+            foreach ($matches as $row) {
+                $row->kind === 'platform' ? $platformIds[] = $row->id : $regionIds[] = $row->id;
+            }
+            if ($matches === []) {
+                $remaining[] = $word;
+            }
+        }
+
+        // Several platform words ("steam xbox") mean either of them.
+        if ($platformIds) {
+            $query->whereIn('platform_id', $platformIds);
+        }
+        if ($regionIds) {
+            $query->whereIn('region_id', $regionIds);
+        }
+
+        return $remaining;
+    }
+
+    /**
+     * Which of the (normalized) words occur as a substring in at least one
+     * product. One query for all words; uses the trigram index for LIKE.
+     *
+     * @param  list<string>  $words
+     * @return list<string>
+     */
+    private function wordsFoundExactly(array $words): array
+    {
+        // Words are [a-z0-9] only after normalization, so the array literal is safe.
+        $rows = DB::select(
+            "select w from unnest(?::text[]) as w
+             where exists (select 1 from products where search_text like '%' || w || '%')",
+            ['{'.implode(',', $words).'}'],
+        );
+
+        return array_map(fn ($row) => $row->w, $rows);
     }
 
     /** One product with its active offers (cheapest in-stock first) and sellers. */
@@ -137,6 +280,11 @@ class ProductCatalog
     private function applySort(Builder $query, string $sort): void
     {
         match ($sort) {
+            // Best match first. Ties: the shorter title is the more specific match
+            // (base game before its DLC), then in-stock and cheaper first.
+            'relevance' => $query->orderByDesc('relevance')
+                ->orderByRaw('length(search_text)')
+                ->orderByRaw('price_cents asc nulls last'),
             'price_asc' => $query->orderByRaw('price_cents asc nulls last'),
             'price_desc' => $query->orderByRaw('price_cents desc nulls last'),
             // Biggest discount vs. list price first; products without stock last.

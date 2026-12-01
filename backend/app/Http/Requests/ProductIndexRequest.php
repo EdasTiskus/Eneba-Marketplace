@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Query parameters for GET /api/products, e.g.
- *   ?platform=steam,xbox&region=europe&type=game&price_min=1000&price_max=5000
+ *   ?q=eldn+rign&platform=steam,xbox&region=europe&type=game&price_min=1000&price_max=5000
  *   &in_stock=1&sort=price_asc&page=2&per_page=24
  * Invalid values -> 422 with a message per field (Laravel does this automatically).
  */
@@ -33,6 +33,7 @@ class ProductIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'q' => ['sometimes', 'nullable', 'string', 'max:100'],   // search term (typo-tolerant)
             'platform' => ['sometimes', 'array'],
             'platform.*' => ['string', 'exists:platforms,slug'],
             'region' => ['sometimes', 'array'],

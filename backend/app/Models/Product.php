@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // The current price is NOT a column: it's the cheapest active offer.
 #[Fillable([
     'slug', 'title', 'description', 'cover_image_url',
-    'platform_id', 'region_id', 'type', 'release_date', 'list_price_cents',
+    'platform_id', 'region_id', 'type', 'release_date', 'list_price_cents', 'search_aliases',
 ])]
 class Product extends Model
 {

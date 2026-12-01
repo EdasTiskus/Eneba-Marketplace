@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(CatalogSeeder::class);
+        $this->call(CatalogSeeder::class);      // skips if products already exist
+        $this->call(SearchAliasSeeder::class);  // idempotent, also updates existing catalogs
     }
 }

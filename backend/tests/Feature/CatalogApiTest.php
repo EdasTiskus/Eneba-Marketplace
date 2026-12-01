@@ -10,6 +10,7 @@ use App\Models\ProductKey;
 use App\Models\Region;
 use App\Models\Seller;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -106,6 +107,35 @@ class CatalogApiTest extends TestCase
             ->assertJsonPath('data.0.title', 'Game 5')
             ->assertJsonPath('meta.total', 5)
             ->assertJsonPath('meta.last_page', 3);
+    }
+
+    /**
+     * N+1 guard: building the list needs a constant number of queries
+     * (count, products with prices, platforms, regions), however many
+     * products are on the page.
+     */
+    public function test_product_list_query_count_does_not_grow_with_page_size(): void
+    {
+        foreach (range(1, 12) as $i) {
+            $platform = $i % 2 ? $this->steam : $this->xbox;
+            $this->offer($this->product("Game {$i}", platform: $platform), 1000 + $i, keys: 1);
+        }
+
+        $countQueries = function (string $url): int {
+            $count = 0;
+            DB::listen(function () use (&$count) {
+                $count++;
+            });
+            $this->getJson($url)->assertOk();
+
+            return $count;
+        };
+
+        $small = $countQueries('/api/products?per_page=2');
+        $large = $countQueries('/api/products?per_page=12');
+
+        $this->assertSame(4, $small, 'Expected 4 queries for a page of 2 products.');
+        $this->assertSame($small, $large, 'Query count must not grow with the number of products (N+1).');
     }
 
     public function test_invalid_query_parameters_return_422(): void
