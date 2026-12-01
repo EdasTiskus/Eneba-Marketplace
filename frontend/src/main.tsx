@@ -12,6 +12,8 @@ import { StorePage } from './pages/StorePage';
 import { ProductPage } from './pages/ProductPage';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
+import { OrderPage } from './pages/OrderPage';
+import { OrdersPage } from './pages/OrdersPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -40,6 +42,8 @@ const router = createBrowserRouter([
       { path: '/cart', element: <CartPage /> },
       // Signed-in only: guests go to /login?redirect=/checkout and come back.
       { path: '/checkout', element: <RequireAuth><CheckoutPage /></RequireAuth> },
+      { path: '/orders', element: <RequireAuth><OrdersPage /></RequireAuth> },
+      { path: '/orders/:id', element: <RequireAuth><OrderPage /></RequireAuth> },
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
       { path: '*', element: <NotFoundPage /> },

@@ -56,6 +56,34 @@ export type CartQuoteLine = {
 
 export type CartQuote = { items: CartQuoteLine[]; total_cents: number; has_problems: boolean };
 
+// Orders (GET /api/orders, /api/orders/{id}). Keys are only present when paid.
+export type OrderStatus = 'pending' | 'paid' | 'failed' | 'expired';
+
+export type OrderItem = {
+  product_title: string;
+  product_slug: string | null;
+  seller_name: string;
+  unit_price_cents: number;
+  quantity: number;
+  line_total_cents: number;
+  keys: string[] | null;
+};
+
+export type Order = {
+  id: string;
+  status: OrderStatus;
+  total_cents: number;
+  currency: string;
+  created_at: string;
+  reserved_until: string | null;
+  paid_at: string | null;
+  failure_reason: string | null;
+  items: OrderItem[];
+};
+
+// 409 body when some items can't be reserved.
+export type StockProblem = { offer_id: number; requested: number; available: number };
+
 export type FilterOption = { name: string; count: number };
 
 export type CatalogFilters = {

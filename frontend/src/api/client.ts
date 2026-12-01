@@ -11,11 +11,20 @@ const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 export class ApiError extends Error {
   status: number;
   fieldErrors: Record<string, string[]>;
+  // The full JSON body, for errors that carry more than a message
+  // (e.g. 409 { code: 'insufficient_stock', problems: [...] }).
+  body: Record<string, unknown>;
 
-  constructor(status: number, message: string, fieldErrors: Record<string, string[]> = {}) {
+  constructor(status: number, message: string, fieldErrors: Record<string, string[]> = {}, body: Record<string, unknown> = {}) {
     super(message);
     this.status = status;
     this.fieldErrors = fieldErrors;
+    this.body = body;
+  }
+
+  /** Machine-readable error code from the API, if any. */
+  get code(): string | undefined {
+    return typeof this.body.code === 'string' ? this.body.code : undefined;
   }
 
   /** First message for a field, or undefined. */
@@ -46,12 +55,13 @@ type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   params?: QueryParams;
   body?: unknown;
+  headers?: Record<string, string>; // e.g. { 'Idempotency-Key': '…' }
 };
 
 // Generic request helper. <T> works like generics in C#/Java: the caller
 // states what shape it expects back. Sends the bearer token when signed in.
-export async function apiRequest<T>(path: string, { method = 'GET', params, body }: RequestOptions = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+export async function apiRequest<T>(path: string, { method = 'GET', params, body, headers: extra = {} }: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json', ...extra };
   const token = tokenStorage.get();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -65,7 +75,7 @@ export async function apiRequest<T>(path: string, { method = 'GET', params, body
   if (!response.ok) {
     // Laravel error bodies look like { message, errors? }; tolerate non-JSON too.
     const data = await response.json().catch(() => ({}));
-    throw new ApiError(response.status, data.message ?? `${method} ${path} failed with ${response.status}`, data.errors ?? {});
+    throw new ApiError(response.status, data.message ?? `${method} ${path} failed with ${response.status}`, data.errors ?? {}, data);
   }
 
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
@@ -75,6 +85,6 @@ export function apiGet<T>(path: string, params?: QueryParams): Promise<T> {
   return apiRequest<T>(path, { params });
 }
 
-export function apiPost<T>(path: string, body?: unknown): Promise<T> {
-  return apiRequest<T>(path, { method: 'POST', body });
+export function apiPost<T>(path: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
+  return apiRequest<T>(path, { method: 'POST', body, headers });
 }

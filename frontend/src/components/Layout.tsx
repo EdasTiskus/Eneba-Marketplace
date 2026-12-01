@@ -33,6 +33,11 @@ export function Layout() {
             <NavLink to="/cart" className={({ isActive }) => (isActive ? styles.active : undefined)}>
               Cart{count > 0 && <span className={styles.badge}>{count}</span>}
             </NavLink>
+            {status === 'authenticated' && (
+              <NavLink to="/orders" className={({ isActive }) => (isActive ? styles.active : undefined)}>
+                Orders
+              </NavLink>
+            )}
             {status === 'authenticated' && user ? (
               <span className={styles.account}>
                 <span className={styles.userName}>{user.name}</span>
