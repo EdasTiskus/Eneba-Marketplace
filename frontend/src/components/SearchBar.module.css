@@ -1,0 +1,81 @@
+.search {
+  position: relative;
+  flex: 1;
+  max-width: 520px;
+}
+
+.input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 15px;
+}
+
+.input:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: var(--space-1) 0;
+  list-style: none;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+}
+
+.suggestions li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'title price'
+    'meta price';
+  gap: 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+
+.suggestions li.highlighted,
+.suggestions li:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.suggestionTitle {
+  grid-area: title;
+  font-weight: 700;
+}
+
+.suggestionMeta {
+  grid-area: meta;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.suggestionPrice {
+  grid-area: price;
+  align-self: center;
+  font-weight: 800;
+}
+
+.suggestions li.all {
+  display: block;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--color-accent);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.noResults {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+}

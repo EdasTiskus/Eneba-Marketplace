@@ -23,13 +23,19 @@ export function StorePage() {
       <section>
         <div className={styles.toolbar}>
           <h1 className={styles.title}>
-            Store
+            {params.q ? <>Results for “{params.q}”</> : 'Store'}
             {products.data && <span className={styles.total}>{products.data.meta.total} results</span>}
+            {params.q && (
+              <button type="button" className={styles.clearSearch} onClick={() => update({ q: '' })}>
+                Clear search
+              </button>
+            )}
           </h1>
           <label className={styles.sort}>
             Sort by
             <select value={params.sort} onChange={(e) => update({ sort: e.target.value })}>
-              {SORT_OPTIONS.map((option) => (
+              {/* "Best match" only makes sense while searching. */}
+              {SORT_OPTIONS.filter((o) => o.value !== 'relevance' || params.q).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -43,9 +49,9 @@ export function StorePage() {
 
         {products.data && products.data.data.length === 0 && (
           <div className={styles.empty}>
-            <p>No products match these filters.</p>
-            <button type="button" onClick={reset}>
-              Clear filters
+            <p>{params.q ? `No products match “${params.q}”${isFiltered ? ' with these filters' : ''}.` : 'No products match these filters.'}</p>
+            <button type="button" onClick={() => (isFiltered ? reset() : update({ q: '' }))}>
+              {isFiltered ? 'Clear filters' : 'Clear search'}
             </button>
           </div>
         )}

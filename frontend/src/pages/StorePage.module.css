@@ -33,6 +33,15 @@
   color: var(--color-text-muted);
 }
 
+.clearSearch {
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .sort {
   display: flex;
   align-items: center;

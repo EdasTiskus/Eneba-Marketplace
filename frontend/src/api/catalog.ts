@@ -5,6 +5,7 @@ import type { CatalogFilters, Paginated, ProductDetail, ProductSummary } from '.
 // Store page state. Lives in the URL (see useCatalogParams), so a filtered
 // view can be shared, bookmarked and restored with the back button.
 export type CatalogParams = {
+  q: string; // search term ('' = no search)
   platform: string[];
   region: string[];
   type: string[];
@@ -24,6 +25,18 @@ export function useProducts(params: CatalogParams) {
     queryFn: () => apiGet<Paginated<ProductSummary>>('/api/products', { ...params, per_page: 24 }),
     // While a new filter/page loads, keep showing the previous results
     // instead of flashing an empty grid.
+    placeholderData: keepPreviousData,
+  });
+}
+
+// Search-as-you-type suggestions: the same endpoint as the full results, just
+// the top 5, so suggestions and the results page can never disagree.
+export function useSearchSuggestions(query: string) {
+  const trimmed = query.trim();
+  return useQuery({
+    queryKey: ['suggestions', trimmed],
+    queryFn: async () => (await apiGet<Paginated<ProductSummary>>('/api/products', { q: trimmed, per_page: 5 })).data,
+    enabled: trimmed.length >= 2, // one letter matches too much to be useful
     placeholderData: keepPreviousData,
   });
 }
