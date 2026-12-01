@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\FilterController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,15 @@ Route::get('/products/{slug}', [ProductController::class, 'show']);
 
 // Cart (public: the cart itself lives in the browser; this prices it).
 Route::post('/cart/quote', [CartController::class, 'quote'])->middleware('throttle:60,1');
+
+// Orders and checkout (signed-in users only).
+Route::middleware('auth:sanctum')->prefix('orders')->group(function () {
+    Route::get('/', [OrderController::class, 'index']);
+    Route::post('/', [OrderController::class, 'store'])->middleware('throttle:20,1');
+    // whereUuid: "/orders/abc" -> 404 instead of a Postgres "invalid uuid" 500.
+    Route::get('/{order}', [OrderController::class, 'show'])->whereUuid('order');
+    Route::post('/{order}/pay', [OrderController::class, 'pay'])->whereUuid('order')->middleware('throttle:10,1');
+});
 
 // Authentication (Sanctum bearer tokens). 'throttle:x' uses the rate limiters
 // defined in AppServiceProvider; too many attempts -> 429.

@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Enums\KeyStatus;
+use App\Enums\OrderStatus;
+use App\Models\Order;
+use App\Models\User;
 use App\Models\Offer;
 use App\Models\Platform;
 use App\Models\Product;
@@ -221,12 +224,25 @@ class CatalogApiTest extends TestCase
         }
 
         if ($reservedUntil !== null) {
+            // A reserved key must belong to a real order line (foreign key).
+            $until = now()->modify($reservedUntil);
+            $order = Order::create([
+                'user_id' => User::create(['name' => 'B', 'email' => Str::random(10).'@example.com', 'password' => 'password-123'])->id,
+                'status' => OrderStatus::Pending,
+                'total_cents' => $price,
+                'idempotency_key' => (string) Str::uuid(),
+                'reserved_until' => $until,
+            ]);
+            $item = $order->items()->create([
+                'offer_id' => $offer->id, 'product_id' => $product->id, 'product_title' => $product->title,
+                'seller_name' => $seller, 'unit_price_cents' => $price, 'quantity' => 1,
+            ]);
             ProductKey::create([
                 'offer_id' => $offer->id,
                 'code' => 'TESTKEY-'.Str::random(12),
                 'status' => KeyStatus::Reserved,
-                'reserved_until' => now()->modify($reservedUntil),
-                'order_item_id' => random_int(1, 1_000_000),   // FK to order_items comes with checkout
+                'reserved_until' => $until,
+                'order_item_id' => $item->id,
             ]);
         }
 

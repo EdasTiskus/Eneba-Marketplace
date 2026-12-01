@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Payments\FakePaymentGateway;
+use App\Services\Payments\PaymentGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -15,7 +17,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Dependency injection: whoever asks for a PaymentGateway gets the fake
+        // one. Adding Stripe test mode later = a new class + this one line.
+        $this->app->bind(PaymentGateway::class, FakePaymentGateway::class);
     }
 
     /**
