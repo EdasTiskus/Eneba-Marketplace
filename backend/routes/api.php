@@ -1,8 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\FilterController;
 use App\Http\Controllers\Api\ProductController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -36,7 +37,18 @@ Route::get('/filters', FilterController::class);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{slug}', [ProductController::class, 'show']);
 
-// Returns the signed-in user. 'auth:sanctum' rejects requests without a valid token (401).
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Cart (public: the cart itself lives in the browser; this prices it).
+Route::post('/cart/quote', [CartController::class, 'quote'])->middleware('throttle:60,1');
+
+// Authentication (Sanctum bearer tokens). 'throttle:x' uses the rate limiters
+// defined in AppServiceProvider; too many attempts -> 429.
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+    // 'auth:sanctum' rejects requests without a valid, unexpired token (401).
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::get('/me', [AuthController::class, 'me']);
+    });
+});

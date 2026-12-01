@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -26,5 +29,15 @@ class AppServiceProvider extends ServiceProvider
         //  - reading attributes that weren't selected from the database
         // In production a slow query is better than a crashed page, so it's off there.
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // Login brute-force protection: 5 attempts per minute per email+IP.
+        // Keyed on the email too, because the client IP comes from
+        // X-Forwarded-For, which a client can partly control (see bootstrap/app.php).
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by(
+            mb_strtolower((string) $request->input('email')).'|'.$request->ip()
+        ));
+
+        // Registration: 10 accounts per hour per IP, against automated sign-ups.
+        RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
     }
 }
