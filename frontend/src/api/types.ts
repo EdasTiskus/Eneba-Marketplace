@@ -38,6 +38,24 @@ export type Paginated<T> = {
   meta: { current_page: number; last_page: number; per_page: number; total: number; from: number | null; to: number | null };
 };
 
+export type User = { id: number; name: string; email: string };
+
+export type AuthResponse = { data: { user: User; token: string } };
+
+// POST /api/cart/quote: the browser cart priced with current server data.
+export type CartQuoteLine = {
+  offer_id: number;
+  quantity: number;
+  problem: null | 'unavailable' | 'insufficient_stock';
+  stock: number;
+  price_cents: number | null;
+  line_total_cents: number;
+  product: { slug: string; title: string; platform: string; region: string; cover_image_url: string | null } | null;
+  seller: { name: string } | null;
+};
+
+export type CartQuote = { items: CartQuoteLine[]; total_cents: number; has_problems: boolean };
+
 export type FilterOption = { name: string; count: number };
 
 export type CatalogFilters = {

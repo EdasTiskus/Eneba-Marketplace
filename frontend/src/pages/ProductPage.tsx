@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { useProduct } from '../api/catalog';
+import type { Offer } from '../api/types';
 import { ProductCover } from '../components/ProductCover';
 import { StatusMessage } from '../components/StatusMessage';
+import { MAX_QUANTITY, useCart } from '../features/cart/useCart';
 import { formatPrice } from '../lib/format';
 import styles from './ProductPage.module.css';
 
@@ -85,14 +88,48 @@ export function ProductPage() {
               </div>
               <span className={styles.stock}>{offer.in_stock ? `${offer.stock} in stock` : 'Out of stock'}</span>
               <span className={styles.offerPrice}>{formatPrice(offer.price_cents)}</span>
-              {/* Cart and checkout come next; the offer id is what the cart will store. */}
-              <button type="button" className={styles.buy} disabled title="Cart coming soon">
-                Add to cart
-              </button>
+              <AddToCartButton offer={offer} />
             </li>
           ))}
         </ul>
       </section>
     </article>
+  );
+}
+
+// The cart stores only the offer id; never more than the offer's current stock.
+function AddToCartButton({ offer }: { offer: Offer }) {
+  const cart = useCart();
+  const [added, setAdded] = useState(false);
+  const inCart = cart.quantityOf(offer.id);
+  const atMax = inCart >= Math.min(offer.stock, MAX_QUANTITY);
+
+  if (!offer.in_stock) {
+    return (
+      <button type="button" className={styles.buy} disabled>
+        Out of stock
+      </button>
+    );
+  }
+
+  return (
+    <div className={styles.buyBox}>
+      <button
+        type="button"
+        className={styles.buy}
+        disabled={atMax}
+        onClick={() => {
+          cart.add(offer.id, 1, offer.stock);
+          setAdded(true);
+        }}
+      >
+        {atMax ? 'Max in cart' : 'Add to cart'}
+      </button>
+      {(added || inCart > 0) && (
+        <Link to="/cart" className={styles.inCart}>
+          {inCart} in cart · View cart
+        </Link>
+      )}
+    </div>
   );
 }

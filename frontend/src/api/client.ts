@@ -1,16 +1,26 @@
+import { tokenStorage } from './tokenStorage';
+
 // The single place that knows where the backend lives.
 // Vite replaces import.meta.env.VITE_API_URL at build time:
 //   - local dev:  .env.development  -> http://localhost:8000
 //   - production: set in Vercel's project settings -> the Render URL
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
-// Thrown for any non-2xx response, so callers can react to the status code.
+// Thrown for any non-2xx response. For 422 (validation) it carries Laravel's
+// per-field messages, e.g. { email: ['The email has already been taken.'] }.
 export class ApiError extends Error {
   status: number;
+  fieldErrors: Record<string, string[]>;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, fieldErrors: Record<string, string[]> = {}) {
     super(message);
     this.status = status;
+    this.fieldErrors = fieldErrors;
+  }
+
+  /** First message for a field, or undefined. */
+  field(name: string): string | undefined {
+    return this.fieldErrors[name]?.[0];
   }
 }
 
@@ -32,16 +42,39 @@ function toQueryString(params: QueryParams = {}): string {
   return query ? `?${query}` : '';
 }
 
-// Generic GET helper: apiGet<Product>('/api/products/elden-ring', { page: 2 }).
-// <T> works like generics in C#/Java: the caller states what shape it expects.
-export async function apiGet<T>(path: string, params?: QueryParams): Promise<T> {
+type RequestOptions = {
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  params?: QueryParams;
+  body?: unknown;
+};
+
+// Generic request helper. <T> works like generics in C#/Java: the caller
+// states what shape it expects back. Sends the bearer token when signed in.
+export async function apiRequest<T>(path: string, { method = 'GET', params, body }: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  const token = tokenStorage.get();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+
   const response = await fetch(`${API_URL}${path}${toQueryString(params)}`, {
-    headers: { Accept: 'application/json' },
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
   if (!response.ok) {
-    throw new ApiError(response.status, `GET ${path} failed with ${response.status}`);
+    // Laravel error bodies look like { message, errors? }; tolerate non-JSON too.
+    const data = await response.json().catch(() => ({}));
+    throw new ApiError(response.status, data.message ?? `${method} ${path} failed with ${response.status}`, data.errors ?? {});
   }
 
-  return (await response.json()) as T;
+  return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+}
+
+export function apiGet<T>(path: string, params?: QueryParams): Promise<T> {
+  return apiRequest<T>(path, { params });
+}
+
+export function apiPost<T>(path: string, body?: unknown): Promise<T> {
+  return apiRequest<T>(path, { method: 'POST', body });
 }

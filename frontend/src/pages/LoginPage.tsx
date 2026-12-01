@@ -1,0 +1,69 @@
+import { useState, type FormEvent } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { ApiError } from '../api/client';
+import { useAuth } from '../features/auth/useAuth';
+import { safeRedirect } from '../features/auth/safeRedirect';
+import styles from './AuthPage.module.css';
+
+export function LoginPage() {
+  const { login, status } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectParam = searchParams.get('redirect');
+  const redirectTo = safeRedirect(redirectParam);
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<ApiError | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Already signed in (e.g. opened /login in a new tab): go straight on.
+  if (status === 'authenticated') return <Navigate to={redirectTo} replace />;
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      await login(email, password);
+      navigate(redirectTo, { replace: true }); // back to where the user was (e.g. checkout)
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, 'Could not reach the server. Please try again.'));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className={styles.page}>
+      <form className={styles.card} onSubmit={submit} noValidate>
+        <h1>Sign in</h1>
+        {redirectParam && <p className={styles.hint}>Sign in to continue.</p>}
+
+        {error && error.status === 429 && <p className={styles.formError}>Too many attempts. Please wait a minute and try again.</p>}
+        {error && error.status !== 422 && error.status !== 429 && <p className={styles.formError}>{error.message}</p>}
+
+        <label className={styles.field}>
+          Email
+          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          {error?.field('email') && <span className={styles.fieldError}>{error.field('email')}</span>}
+        </label>
+
+        <label className={styles.field}>
+          Password
+          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          {error?.field('password') && <span className={styles.fieldError}>{error.field('password')}</span>}
+        </label>
+
+        <button type="submit" className={styles.submit} disabled={submitting}>
+          {submitting ? 'Signing in…' : 'Sign in'}
+        </button>
+
+        <p className={styles.switch}>
+          No account yet?{' '}
+          <Link to={redirectParam ? `/register?redirect=${encodeURIComponent(redirectTo)}` : '/register'}>Create one</Link>
+        </p>
+      </form>
+    </div>
+  );
+}

@@ -170,6 +170,20 @@
   cursor: pointer;
 }
 
+.buyBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.inCart {
+  color: var(--color-success);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .buy:disabled {
   opacity: 0.45;
   cursor: not-allowed;

@@ -5,8 +5,15 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import './styles/tokens.css';
 import { ApiError } from './api/client';
 import { Layout } from './components/Layout';
+import { AuthProvider } from './features/auth/AuthContext';
+import { RequireAuth } from './features/auth/RequireAuth';
+import { CartProvider } from './features/cart/CartContext';
 import { StorePage } from './pages/StorePage';
 import { ProductPage } from './pages/ProductPage';
+import { CartPage } from './pages/CartPage';
+import { CheckoutPage } from './pages/CheckoutPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 // One cache for all server data (React Query).
@@ -30,17 +37,26 @@ const router = createBrowserRouter([
       { path: '/', element: <Navigate to="/store" replace /> }, // homepage comes later
       { path: '/store', element: <StorePage /> },
       { path: '/products/:slug', element: <ProductPage /> },
+      { path: '/cart', element: <CartPage /> },
+      // Signed-in only: guests go to /login?redirect=/checkout and come back.
+      { path: '/checkout', element: <RequireAuth><CheckoutPage /></RequireAuth> },
+      { path: '/login', element: <LoginPage /> },
+      { path: '/register', element: <RegisterPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]);
 
 // Entry point: mounts the React app into <div id="root"> in index.html.
-// StrictMode runs extra checks in development only.
+// Providers make server cache, auth and cart available to every page.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <CartProvider>
+          <RouterProvider router={router} />
+        </CartProvider>
+      </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,
 );
