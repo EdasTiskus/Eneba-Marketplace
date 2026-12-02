@@ -43,48 +43,64 @@ export function FilterPanel({ filters, params, onChange, onReset, isFiltered }: 
         <PriceForm key={`${params.price_min}-${params.price_max}`} params={params} onChange={onChange} />
       </fieldset>
 
+      {/* Counts follow the current search and other filters (see the backend's
+          ProductCatalog::filters). Like eneba.com, an option that would give
+          0 results is hidden, unless it's ticked (so it can be unticked). */}
       <fieldset className={styles.group}>
         <legend>Platform</legend>
         {filters.platforms.map((p) => (
-          <label key={p.slug} className={`${styles.option} ${p.count === 0 ? styles.empty : ''}`}>
-            <input
-              type="checkbox"
-              checked={params.platform.includes(p.slug)}
-              onChange={() => onChange({ platform: toggle(params.platform, p.slug) })}
-            />
-            {p.name} <span className={styles.count}>{p.count}</span>
-          </label>
+          <FilterOption
+            key={p.slug}
+            label={p.name}
+            count={p.count}
+            checked={params.platform.includes(p.slug)}
+            onToggle={() => onChange({ platform: toggle(params.platform, p.slug) })}
+          />
         ))}
       </fieldset>
 
       <fieldset className={styles.group}>
         <legend>Region</legend>
         {filters.regions.map((r) => (
-          <label key={r.code} className={`${styles.option} ${r.count === 0 ? styles.empty : ''}`}>
-            <input
-              type="checkbox"
-              checked={params.region.includes(r.code)}
-              onChange={() => onChange({ region: toggle(params.region, r.code) })}
-            />
-            {r.name} <span className={styles.count}>{r.count}</span>
-          </label>
+          <FilterOption
+            key={r.code}
+            label={r.name}
+            count={r.count}
+            checked={params.region.includes(r.code)}
+            onToggle={() => onChange({ region: toggle(params.region, r.code) })}
+          />
         ))}
       </fieldset>
 
       <fieldset className={styles.group}>
         <legend>Type</legend>
         {filters.types.map((t) => (
-          <label key={t.value} className={`${styles.option} ${t.count === 0 ? styles.empty : ''}`}>
-            <input
-              type="checkbox"
-              checked={params.type.includes(t.value)}
-              onChange={() => onChange({ type: toggle(params.type, t.value) })}
-            />
-            {t.label} <span className={styles.count}>{t.count}</span>
-          </label>
+          <FilterOption
+            key={t.value}
+            label={t.label}
+            count={t.count}
+            checked={params.type.includes(t.value)}
+            onToggle={() => onChange({ type: toggle(params.type, t.value) })}
+          />
         ))}
       </fieldset>
     </aside>
+  );
+}
+
+type OptionProps = { label: string; count: number; checked: boolean; onToggle: () => void };
+
+// One checkbox row. It's still a real <input type="checkbox"> (keyboard,
+// screen readers and the label click work for free); the CSS only replaces
+// how it looks (appearance: none, then our own yellow box and checkmark).
+function FilterOption({ label, count, checked, onToggle }: OptionProps) {
+  if (count === 0 && !checked) return null;
+  return (
+    <label className={styles.option}>
+      <input type="checkbox" checked={checked} onChange={onToggle} />
+      <span className={styles.label}>{label}</span>
+      <span className={styles.count}>{count}</span>
+    </label>
   );
 }
 

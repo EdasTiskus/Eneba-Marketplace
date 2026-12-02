@@ -14,6 +14,12 @@
   max-width: 320px;
 }
 
+/* Landscape art: shown whole on a dark card instead of cropped (see ProductCover). */
+.wide {
+  object-fit: contain;
+  background: var(--color-surface);
+}
+
 .placeholder {
   display: flex;
   flex-direction: column;

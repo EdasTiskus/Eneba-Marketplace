@@ -18,12 +18,19 @@ export function ProductCover({ title, platform, imageUrl, size = 'card', showPla
   // component for another product (e.g. navigating between product pages),
   // the new product's image still gets its own chance to load.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  // Same idea for landscape art (e.g. Steam's 616x353 capsule, used where no
+  // portrait cover exists): cropping it to 3:4 would cut the title off, so
+  // it's shown whole, centred on the card's dark background.
+  const [wideUrl, setWideUrl] = useState<string | null>(null);
   const className = `${styles.cover} ${size === 'large' ? styles.large : ''}`;
 
   if (imageUrl && imageUrl !== failedUrl) {
     return (
       <img
-        className={className}
+        className={`${className} ${imageUrl === wideUrl ? styles.wide : ''}`}
+        onLoad={(e) => {
+          if (e.currentTarget.naturalWidth > e.currentTarget.naturalHeight) setWideUrl(imageUrl);
+        }}
         src={imageUrl}
         alt={title}
         // Only download covers when they scroll near the screen.

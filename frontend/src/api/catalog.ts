@@ -57,10 +57,16 @@ export function useProduct(slug: string) {
   });
 }
 
-export function useFilters() {
+// Filter options with product counts. With `params` (the Store page), the
+// counts follow the current search and filters; sort and page don't change
+// counts, so they're left out of the request and of the cache key.
+// Without params (region names for the header/product page): catalog-wide.
+export function useFilters(params?: CatalogParams) {
+  const countParams = params ? { ...params, sort: undefined, page: undefined } : {};
   return useQuery({
-    queryKey: ['filters'],
-    queryFn: async () => (await apiGet<{ data: CatalogFilters }>('/api/filters')).data,
-    staleTime: 5 * 60 * 1000, // filter options rarely change: reuse for 5 minutes
+    queryKey: ['filters', countParams],
+    queryFn: async () => (await apiGet<{ data: CatalogFilters }>('/api/filters', countParams)).data,
+    staleTime: 5 * 60 * 1000, // the same filter combination is reused for 5 minutes
+    placeholderData: keepPreviousData, // keep the old counts visible while new ones load
   });
 }

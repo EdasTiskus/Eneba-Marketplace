@@ -11,7 +11,7 @@ import styles from './StorePage.module.css';
 // Phones: the filters collapse behind a "Filters" button so products come first.
 export function StorePage() {
   const { params, update, reset, isFiltered } = useCatalogParams();
-  const filters = useFilters();
+  const filters = useFilters(params); // counts follow the current search + filters
   const products = useProducts(params);
   const [filtersOpen, setFiltersOpen] = useState(false);
 

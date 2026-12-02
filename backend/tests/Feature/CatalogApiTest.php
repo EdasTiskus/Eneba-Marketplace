@@ -207,6 +207,40 @@ class CatalogApiTest extends TestCase
             ->assertJsonPath('data.price', ['min_cents' => 1500, 'max_cents' => 4500]);
     }
 
+    public function test_filter_counts_follow_the_other_active_filters_and_search(): void
+    {
+        $this->offer($this->product('Steam Game'), 1500, keys: 1);
+        $this->offer($this->product('Steam DLC', type: 'dlc'), 1500, keys: 1);
+        $this->offer($this->product('Xbox Game', platform: $this->xbox), 1500, keys: 1);
+        $this->offer($this->product('Xbox DLC', platform: $this->xbox, region: $this->europe, type: 'dlc'), 1500, keys: 1);
+        $this->offer($this->product('Steam Europe DLC', region: $this->europe, type: 'dlc'), 1500, keys: 0);
+
+        $count = fn (array $data, string $group, string $key, string $value) => collect($data[$group])->firstWhere($key, $value)['count'];
+
+        // Ticking DLC recounts the OTHER groups: only DLC per platform/region...
+        $data = $this->getJson('/api/filters?type=dlc')->assertOk()->json('data');
+        $this->assertSame(2, $count($data, 'platforms', 'slug', 'steam'));
+        $this->assertSame(1, $count($data, 'platforms', 'slug', 'xbox'));
+        $this->assertSame(1, $count($data, 'regions', 'code', 'global'));
+        // ...but not its own group: Game still shows what ticking it would add.
+        $this->assertSame(2, $count($data, 'types', 'value', 'game'));
+        $this->assertSame(3, $count($data, 'types', 'value', 'dlc'));
+
+        // Combined with another group and "only in stock".
+        $data = $this->getJson('/api/filters?type=dlc&in_stock=1&region=europe')->assertOk()->json('data');
+        $this->assertSame(0, $count($data, 'platforms', 'slug', 'steam'));   // its only Europe DLC has no keys
+        $this->assertSame(1, $count($data, 'platforms', 'slug', 'xbox'));
+        $this->assertSame(1, $count($data, 'regions', 'code', 'global'));    // own group ignored: Steam DLC
+
+        // The search counts too.
+        $data = $this->getJson('/api/filters?q=xbox+game')->assertOk()->json('data');
+        $this->assertSame(1, $count($data, 'types', 'value', 'game'));
+        $this->assertSame(0, $count($data, 'types', 'value', 'dlc'));
+
+        // Same validation as /api/products.
+        $this->getJson('/api/filters?platform=nope')->assertUnprocessable()->assertJsonValidationErrors('platform.0');
+    }
+
     // ------------------------------------------------------------- helpers
 
     private function product(string $title, int $listPrice = 5999, ?Platform $platform = null, ?Region $region = null, string $type = 'game'): Product

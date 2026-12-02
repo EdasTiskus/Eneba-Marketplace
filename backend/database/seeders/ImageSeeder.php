@@ -17,6 +17,7 @@ use Illuminate\Database\Seeder;
  *  - Games: Steam's vertical library art (600x900), by Steam app id.
  *  - DLC, gift cards, Minecraft: product images from eneba.com. Steam has no
  *    library art for these DLCs (404), and gift cards/Minecraft aren't on Steam.
+ *    Exception: the Erdtree DLC uses Steam's landscape capsule (see run()).
  *    eneba's URLs are signed by their image proxy, so they must stay exactly
  *    as copied (changing e.g. the size breaks the signature).
  *  - Banners: Steam's wide "library hero" art (1920x620) where it exists.
@@ -53,7 +54,6 @@ class ImageSeeder extends Seeder
     /** Product title => eneba image path (after the host). */
     private const ENEBA_COVERS = [
         'Minecraft' => 'kyO3I6VR4R1W0-GCtSyiRNXy3HiJqhz7b0AUrIqTKEg/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy93/NV9aR2wxaHJ2Unpu/THpTVlhUZW4yUjlZ/eE5SRkd3M0JZUk5Q/UlRQejJFLnBuZw',
-        'Elden Ring: Shadow of the Erdtree' => 'vl9_3h1UBuuzYIYE0-AJEgTAX6DgmOWlzthTC8XojGI/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9B/SkNIVUtKLVVaOG9p/Q05tU1g4ZFc3T2dB/UUY0Y3hMcVNzRlJ4/Qm5tdmpzLmpwZw',
         'Cyberpunk 2077: Phantom Liberty' => 'aKiSaBVzZbU3VhX8OdGqbmEq79p_SefPxKTndU2IeMU/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9J/VVBHSnNmd0ZlNTdj/b08tTWNOYm5UdUFE/QVZtc1lxWUtkQVpC/bW45cVVvLmpwZw',
         'The Witcher 3: Wild Hunt - Blood and Wine' => 'rBQTzcjaWybkdMtMvn7e5tRVJOn8zLBoza1m9uOdO6Y/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9X/RmF0b0Jfa3FCc2pO/UjBNQ2lnYUd0c0E4/b05qTl8yaHJGUDNG/WFVpODNZLmpwZw',
         'Steam Wallet Gift Card 20 EUR' => 'mZV-D4a1FvLHhP6Saf_9zu5JN_m6_ACuwsl7kL0R7ug/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9S/dF9xbllzdzNmSnFN/TFlCSFh5RExRTVJF/QjRha2x3dDkxVm8w/ckE0WUpZLmpwZWc',
@@ -72,6 +72,11 @@ class ImageSeeder extends Seeder
         foreach (self::ENEBA_COVERS as $title => $path) {
             $covers[$title] = self::ENEBA.$path;
         }
+        // Every portrait image of this DLC has a platform bar printed on it
+        // (eneba's PC box art: a "STEAM" bar that our 3:4 crop cut in half;
+        // the others say PS5/Xbox). Steam's own landscape capsule is clean;
+        // the frontend shows landscape art whole instead of cropping it.
+        $covers['Elden Ring: Shadow of the Erdtree'] = self::STEAM.'2778580/capsule_616x353.jpg';
 
         $products = 0;
         foreach ($covers as $title => $url) {

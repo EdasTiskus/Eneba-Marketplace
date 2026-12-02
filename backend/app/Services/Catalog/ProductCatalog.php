@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Region;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -45,23 +46,50 @@ class ProductCatalog
         // Outer query over the priced subquery, so price_cents can be used in
         // WHERE/ORDER BY like a normal column (Postgres can't filter on a
         // computed SELECT alias in the same query level).
-        $query = Product::query()
-            ->fromSub($this->pricedProducts(), 'products')
-            ->select('products.*')
-            ->with(['platform', 'region']);   // eager load: avoids N+1 queries
+        $query = $this->pricedQuery()->with(['platform', 'region']);   // eager load: avoids N+1 queries
 
         $searching = $this->applySearch($query, (string) ($filters['q'] ?? ''));
+        $this->applyFilters($query, $filters);
 
+        // With a search term, best matches first unless the user picked a sort.
+        $sort = $filters['sort'] ?? ($searching ? 'relevance' : self::DEFAULT_SORT);
+        if ($sort === 'relevance' && ! $searching) {
+            $sort = self::DEFAULT_SORT;   // "relevance" means nothing without a query
+        }
+        $this->applySort($query, $sort);
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+    /**
+     * Outer query over the priced subquery, so price_cents can be used in
+     * WHERE/ORDER BY like a normal column (Postgres can't filter on a computed
+     * SELECT alias in the same query level).
+     */
+    private function pricedQuery(): Builder
+    {
+        return Product::query()->fromSub($this->pricedProducts(), 'products')->select('products.*');
+    }
+
+    /**
+     * The Store filters. Values inside one group are OR ("Steam or Xbox"),
+     * different groups are AND ("Steam and Europe").
+     *
+     * @param  string|null  $except  a group to leave out ('platform', 'region'
+     *                               or 'type'), used for the filter counts
+     */
+    private function applyFilters(Builder $query, array $filters, ?string $except = null): void
+    {
         if (! empty($filters['slugs'])) {
             $query->whereIn('slug', $filters['slugs']);
         }
-        if (! empty($filters['platform'])) {
+        if (! empty($filters['platform']) && $except !== 'platform') {
             $query->whereIn('platform_id', Platform::query()->whereIn('slug', $filters['platform'])->select('id'));
         }
-        if (! empty($filters['region'])) {
+        if (! empty($filters['region']) && $except !== 'region') {
             $query->whereIn('region_id', Region::query()->whereIn('code', $filters['region'])->select('id'));
         }
-        if (! empty($filters['type'])) {
+        if (! empty($filters['type']) && $except !== 'type') {
             $query->whereIn('type', $filters['type']);
         }
         if (! empty($filters['in_stock'])) {
@@ -73,15 +101,6 @@ class ProductCatalog
         if (isset($filters['price_max'])) {
             $query->where('price_cents', '<=', $filters['price_max']);
         }
-
-        // With a search term, best matches first unless the user picked a sort.
-        $sort = $filters['sort'] ?? ($searching ? 'relevance' : self::DEFAULT_SORT);
-        if ($sort === 'relevance' && ! $searching) {
-            $sort = self::DEFAULT_SORT;   // "relevance" means nothing without a query
-        }
-        $this->applySort($query, $sort);
-
-        return $query->paginate($perPage)->withQueryString();
     }
 
     /**
@@ -235,24 +254,36 @@ class ProductCatalog
         return $product;
     }
 
-    /** Options for the Store page filters, with product counts. Nothing hardcoded in the frontend. */
-    public function filters(): array
+    /**
+     * Options for the Store page filters, with product counts. Nothing
+     * hardcoded in the frontend.
+     *
+     * The counts follow the current search and filters, like eneba.com
+     * ("faceted search"): each group is counted with every OTHER active filter
+     * applied, but not its own. So after ticking "DLC", Platform shows how many
+     * DLC each platform has, while Type still shows Game/Gift card counts:
+     * the number you'd ADD by also ticking them (values in a group are OR).
+     * Without that exception, every unticked type would show 0.
+     *
+     * @param  array  $filters  the same validated parameters as list()
+     */
+    public function filters(array $filters = []): array
     {
+        // The price range hint stays catalog-wide: it describes what exists.
         $prices = DB::query()
             ->fromSub($this->pricedProducts(), 'p')
             ->selectRaw('min(price_cents) as min, max(price_cents) as max')
             ->first();
 
-        $typeCounts = Product::query()
-            ->selectRaw('type, count(*) as count')
-            ->groupBy('type')
-            ->pluck('count', 'type');
+        $platformCounts = $this->countsBy($filters, 'platform', 'platform_id');
+        $regionCounts = $this->countsBy($filters, 'region', 'region_id');
+        $typeCounts = $this->countsBy($filters, 'type', 'type');
 
         return [
-            'platforms' => Platform::query()->withCount('products')->orderBy('name')->get()
-                ->map(fn (Platform $p) => ['slug' => $p->slug, 'name' => $p->name, 'count' => $p->products_count]),
-            'regions' => Region::query()->withCount('products')->orderBy('name')->get()
-                ->map(fn (Region $r) => ['code' => $r->code, 'name' => $r->name, 'count' => $r->products_count]),
+            'platforms' => Platform::query()->orderBy('name')->get()
+                ->map(fn (Platform $p) => ['slug' => $p->slug, 'name' => $p->name, 'count' => (int) ($platformCounts[$p->id] ?? 0)]),
+            'regions' => Region::query()->orderBy('name')->get()
+                ->map(fn (Region $r) => ['code' => $r->code, 'name' => $r->name, 'count' => (int) ($regionCounts[$r->id] ?? 0)]),
             'types' => collect(ProductType::cases())
                 ->map(fn (ProductType $t) => ['value' => $t->value, 'label' => $t->label(), 'count' => (int) ($typeCounts[$t->value] ?? 0)]),
             'price' => [
@@ -261,6 +292,30 @@ class ProductCatalog
             ],
             'sorts' => self::SORTS,
         ];
+    }
+
+    /**
+     * Product counts per value of one filter group ($column), with the search
+     * and all other filters applied. One GROUP BY query per group.
+     *
+     * Note: a platform/region word in the search ("elden ring steam") is part
+     * of the search, so it still narrows its own group; that keeps the counts
+     * equal to what the results show.
+     *
+     * @return Collection<int|string, int> value => count
+     */
+    private function countsBy(array $filters, string $group, string $column): Collection
+    {
+        $query = $this->pricedQuery();
+        $this->applySearch($query, (string) ($filters['q'] ?? ''));
+        $this->applyFilters($query, $filters, except: $group);
+
+        // $column is one of three fixed names from filters(), never user input.
+        return DB::query()
+            ->fromSub($query, 'filtered')
+            ->selectRaw("{$column} as value, count(*) as count")
+            ->groupBy($column)
+            ->pluck('count', 'value');
     }
 
     /**
