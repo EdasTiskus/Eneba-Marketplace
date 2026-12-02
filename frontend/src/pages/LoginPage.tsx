@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../api/client';
+import { useDemoAccount, type DemoAccount } from '../api/demo';
 import { useAuth } from '../features/auth/useAuth';
 import { safeRedirect } from '../features/auth/safeRedirect';
 import styles from './AuthPage.module.css';
@@ -18,6 +19,15 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   // Direct handle on the password <input>, to move the cursor back into it.
   const passwordRef = useRef<HTMLInputElement>(null);
+
+  const demo = useDemoAccount();
+
+  // Fills both fields; the reviewer still clicks "Sign in" themselves.
+  function fillDemo(account: DemoAccount) {
+    setEmail(account.email);
+    setPassword(account.password);
+    setError(null);
+  }
 
   // Already signed in (e.g. opened /login in a new tab): go straight on.
   if (status === 'authenticated') return <Navigate to={redirectTo} replace />;
@@ -45,6 +55,19 @@ export function LoginPage() {
       <form className={styles.card} onSubmit={submit} noValidate>
         <h1>Sign in</h1>
         {redirectParam && <p className={styles.hint}>Sign in to continue.</p>}
+
+        {/* For reviewers: the shared demo account, straight from the API
+            (only shown when the server has one configured). */}
+        {demo.data && (
+          <div className={styles.demo}>
+            <p>
+              Demo account: <strong>{demo.data.email}</strong> / <strong>{demo.data.password}</strong>
+            </p>
+            <button type="button" onClick={() => fillDemo(demo.data)}>
+              Use demo account
+            </button>
+          </div>
+        )}
 
         {error && error.status === 429 && <p className={styles.formError}>Too many attempts. Please wait a minute and try again.</p>}
         {error && error.status !== 422 && error.status !== 429 && <p className={styles.formError}>{error.message}</p>}

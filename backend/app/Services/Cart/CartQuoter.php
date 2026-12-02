@@ -82,6 +82,7 @@ class CartQuoter
             'title' => $product->title,
             'platform' => $product->platform->name,
             'region' => $product->region->name,
+            'region_code' => $product->region->code,   // for the cart's "can I activate this?" check
             'cover_image_url' => $product->cover_image_url,
         ];
     }

@@ -61,6 +61,20 @@ class AuthController extends Controller
         return new UserResource($request->user());
     }
 
+    /**
+     * The shared demo account, shown on the login page for reviewers. Read
+     * from the same config DemoUserSeeder uses, so it always matches the
+     * account the server actually created. Its password is public on
+     * purpose (also in the README). 404 when no demo account is configured.
+     */
+    public function demoAccount(): JsonResponse
+    {
+        $password = config('demo.user_password');
+        abort_if(! $password, 404);
+
+        return response()->json(['data' => ['email' => config('demo.user_email'), 'password' => $password]]);
+    }
+
     /** A valid bcrypt hash of a random value, computed once per process. */
     private static function dummyHash(): string
     {

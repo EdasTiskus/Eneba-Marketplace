@@ -69,6 +69,7 @@ Route::middleware('auth:sanctum')->prefix('orders')->group(function () {
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::get('/demo-account', [AuthController::class, 'demoAccount']);
 
     // 'auth:sanctum' rejects requests without a valid, unexpired token (401).
     Route::middleware('auth:sanctum')->group(function () {

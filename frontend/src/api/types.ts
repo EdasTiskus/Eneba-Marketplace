@@ -50,7 +50,7 @@ export type CartQuoteLine = {
   stock: number;
   price_cents: number | null;
   line_total_cents: number;
-  product: { slug: string; title: string; platform: string; region: string; cover_image_url: string | null } | null;
+  product: { slug: string; title: string; platform: string; region: string; region_code: string; cover_image_url: string | null } | null;
   seller: { name: string } | null;
 };
 

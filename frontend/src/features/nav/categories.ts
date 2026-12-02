@@ -5,8 +5,9 @@
 // HIGHLIGHTS: a few promoted views of the store for the top bar. They are
 // sort/price views, not categories, so they never repeat what the drawer has.
 export const CATEGORIES = [
+  // "Store" = everything. No separate "All games" (it was almost the same
+  // page): games only is one click in the Type filter, or "New releases".
   { label: 'Store', to: '/store' },
-  { label: 'All games', to: '/store?type=game' },
   { label: 'Steam', to: '/store?platform=steam' },
   { label: 'PlayStation', to: '/store?platform=playstation' },
   { label: 'Xbox', to: '/store?platform=xbox' },

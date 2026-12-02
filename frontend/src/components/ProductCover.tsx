@@ -8,12 +8,16 @@ type Props = {
   imageUrl: string | null;
   size?: 'card' | 'large';
   showPlatform?: boolean; // cards draw their own platform strip instead
+  priority?: boolean; // visible right away (first row): load now, not lazily
 };
 
 // Shows the real cover if there is one and it loads; otherwise a generated
 // placeholder. So the catalog never depends on a third-party image CDN
 // (covers come from Steam's and eneba's CDNs, see ImageSeeder).
-export function ProductCover({ title, platform, imageUrl, size = 'card', showPlatform = true }: Props) {
+export function ProductCover({ title, platform, imageUrl, size = 'card', showPlatform = true, priority = false }: Props) {
+  // Until the image has loaded, the <img> shows a shimmer (its CSS
+  // background) instead of an empty dark box. Per URL, like failedUrl below.
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   // Remember WHICH url failed, not just "failed": if React reuses this
   // component for another product (e.g. navigating between product pages),
   // the new product's image still gets its own chance to load.
@@ -31,14 +35,18 @@ export function ProductCover({ title, platform, imageUrl, size = 'card', showPla
     const boxArt = imageUrl.startsWith('https://imgproxy.eneba.games/');
     return (
       <img
-        className={`${className} ${boxArt ? styles.anchorTop : ''} ${imageUrl === wideUrl ? styles.wide : ''}`}
+        className={`${className} ${boxArt ? styles.anchorTop : ''} ${imageUrl === wideUrl ? styles.wide : ''} ${imageUrl !== loadedUrl ? styles.loading : ''}`}
         onLoad={(e) => {
+          setLoadedUrl(imageUrl);
           if (e.currentTarget.naturalWidth > e.currentTarget.naturalHeight) setWideUrl(imageUrl);
         }}
         src={imageUrl}
         alt={title}
-        // Only download covers when they scroll near the screen.
-        loading={size === 'large' ? 'eager' : 'lazy'}
+        // Covers below the fold download only when they scroll near the
+        // screen; the first row (priority) and the big product cover load at
+        // once, with high network priority.
+        loading={size === 'large' || priority ? 'eager' : 'lazy'}
+        fetchPriority={size === 'large' || priority ? 'high' : 'auto'}
         decoding="async"
         // Don't tell the image CDNs which page the visitor is on. Both CDNs
         // were tested to serve images without a Referer too.

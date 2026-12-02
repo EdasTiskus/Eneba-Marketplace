@@ -14,6 +14,29 @@
   max-width: 320px;
 }
 
+/* While the image downloads: a moving shimmer instead of an empty dark box
+   (an <img> shows its background until the picture has loaded). */
+.loading {
+  background: linear-gradient(90deg, var(--color-surface), var(--color-surface-raised), var(--color-surface));
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading {
+    animation: none;
+  }
+}
+
 /* Box art (eneba images): crop from the bottom so the top platform bar stays whole. */
 .anchorTop {
   object-position: center top;

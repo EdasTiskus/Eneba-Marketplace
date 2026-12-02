@@ -1,6 +1,6 @@
 // Region flags as SVG. (Flag emoji don't render on Windows: they show as
-// letters like "EU".) Global / North America use a globe, since neither is
-// a single country.
+// letters like "EU".) Europe, UK and North America get a flag; Global uses a
+// globe, since it isn't a place with a flag.
 export function RegionFlag({ code, size = 20 }: { code: string; size?: number }) {
   const height = Math.round(size * 0.7);
 
@@ -33,7 +33,25 @@ export function RegionFlag({ code, size = 20 }: { code: string; size?: number })
     );
   }
 
-  // global, north-america and anything unknown: a globe.
+  if (code === 'north-america') {
+    // Simplified US flag (the most recognisable flag for North America keys,
+    // as on eneba.com): 13 red and white stripes, a blue canton with a few
+    // dots for stars (real stars are invisible at 20px anyway).
+    return (
+      <svg width={size} height={height} viewBox="0 0 30 20" aria-hidden="true">
+        <rect width="30" height="20" fill="#fff" />
+        {Array.from({ length: 7 }, (_, i) => (
+          <rect key={i} y={(i * 2 * 20) / 13} width="30" height={20 / 13} fill="#b22234" />
+        ))}
+        <rect width="13" height={(7 * 20) / 13} fill="#3c3b6e" />
+        {Array.from({ length: 9 }, (_, i) => (
+          <circle key={i} cx={2 + (i % 3) * 4.5} cy={1.8 + Math.floor(i / 3) * 3.6} r="0.7" fill="#fff" />
+        ))}
+      </svg>
+    );
+  }
+
+  // global and anything unknown: a globe (Global isn't a place with a flag).
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
       <circle cx="12" cy="12" r="9" />

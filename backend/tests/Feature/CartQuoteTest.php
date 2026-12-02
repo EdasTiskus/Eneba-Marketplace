@@ -35,7 +35,9 @@ class CartQuoteTest extends TestCase
             ->assertJsonPath('data.items.1.line_total_cents', 1499)
             ->assertJsonPath('data.total_cents', 7497)
             ->assertJsonPath('data.has_problems', false)
-            ->assertJsonPath('data.items.0.problem', null);
+            ->assertJsonPath('data.items.0.problem', null)
+            // The region code lets the cart warn about keys for another region.
+            ->assertJsonPath('data.items.0.product.region_code', 'global');
     }
 
     public function test_unavailable_offers_are_flagged_and_not_counted(): void

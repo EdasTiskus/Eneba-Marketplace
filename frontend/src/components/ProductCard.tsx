@@ -12,7 +12,8 @@ import styles from './ProductCard.module.css';
 // A <button> inside an <a> is invalid HTML (nested interactive elements) and
 // confused screen readers (the link lost its name); the heart is positioned
 // over the cover with CSS instead.
-export function ProductCard({ product }: { product: ProductSummary }) {
+// priority: the card is in the first visible row, so its cover loads at once.
+export function ProductCard({ product, priority = false }: { product: ProductSummary; priority?: boolean }) {
   const hasDiscount = product.price_cents !== null && product.discount_percent !== null && product.discount_percent > 0;
   const price = product.price_cents !== null ? `from ${formatPrice(product.price_cents)}` : 'out of stock';
 
@@ -24,7 +25,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         aria-label={`${product.title}, ${product.platform.name}, ${product.region.name}, ${price}`}
       >
         <div className={styles.coverWrap}>
-          <ProductCover title={product.title} platform={product.platform.name} imageUrl={product.cover_image_url} showPlatform={false} />
+          <ProductCover title={product.title} platform={product.platform.name} imageUrl={product.cover_image_url} showPlatform={false} priority={priority} />
           <span className={styles.platformStrip}>{product.platform.name}</span>
         </div>
 

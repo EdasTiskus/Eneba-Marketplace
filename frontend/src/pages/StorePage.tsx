@@ -69,12 +69,34 @@ export function StorePage() {
           {products.isPending && <StatusMessage kind="loading" />}
           {products.isError && <StatusMessage kind="error" onRetry={() => products.refetch()} />}
 
-          {products.data && products.data.data.length === 0 && (
+          {/* A page number past the end (e.g. ?page=99 from an old link): the
+              products exist, just not on this page. */}
+          {products.data && products.data.data.length === 0 && products.data.meta.total > 0 && (
+            <div className={styles.empty}>
+              <p>This page doesn't exist.</p>
+              <button type="button" onClick={() => update({ page: 1 })}>
+                Go to page 1
+              </button>
+            </div>
+          )}
+
+          {/* Nothing matches. Offer only the buttons that apply: clearing the
+              search when there is one, clearing filters when there are some. */}
+          {products.data && products.data.meta.total === 0 && (
             <div className={styles.empty}>
               <p>{params.q ? `No products match “${params.q}”${isFiltered ? ' with these filters' : ''}.` : 'No products match these filters.'}</p>
-              <button type="button" onClick={() => (isFiltered ? reset() : update({ q: '' }))}>
-                {isFiltered ? 'Clear filters' : 'Clear search'}
-              </button>
+              <div className={styles.emptyActions}>
+                {params.q && (
+                  <button type="button" onClick={() => update({ q: '' })}>
+                    Clear search
+                  </button>
+                )}
+                {isFiltered && (
+                  <button type="button" onClick={reset}>
+                    Clear filters
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
@@ -82,8 +104,9 @@ export function StorePage() {
             <>
               {/* Dimmed while the next page/filter loads (previous results stay visible). */}
               <div className={`${styles.grid} ${products.isPlaceholderData ? styles.stale : ''}`}>
-                {products.data.data.map((product) => (
-                  <ProductCard key={product.slug} product={product} />
+                {products.data.data.map((product, index) => (
+                  // The first row (5 on desktop) is on screen right away.
+                  <ProductCard key={product.slug} product={product} priority={index < 5} />
                 ))}
               </div>
               <Pagination

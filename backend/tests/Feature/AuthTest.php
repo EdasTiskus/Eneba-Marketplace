@@ -131,6 +131,17 @@ class AuthTest extends TestCase
         $this->postJson('/api/auth/login', ['email' => 'demo@example.com', 'password' => 'demo-password-123'])->assertOk();
     }
 
+    public function test_the_login_page_can_show_the_demo_account_only_when_configured(): void
+    {
+        config(['demo.user_password' => null]);
+        $this->getJson('/api/auth/demo-account')->assertNotFound();
+
+        config(['demo.user_email' => 'demo@example.com', 'demo.user_password' => 'demo-password-123']);
+        $this->getJson('/api/auth/demo-account')
+            ->assertOk()
+            ->assertExactJson(['data' => ['email' => 'demo@example.com', 'password' => 'demo-password-123']]);
+    }
+
     private function user(): User
     {
         return User::create(['name' => 'Buyer', 'email' => 'buyer@example.com', 'password' => self::PASSWORD]);

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { useFilters } from '../api/catalog';
 import { ProductCover } from '../components/ProductCover';
+import { useRegion } from '../features/region/useRegion';
 import { StatusMessage } from '../components/StatusMessage';
 import { MAX_QUANTITY, useCart } from '../features/cart/useCart';
 import { useCartQuote } from '../features/cart/useCartQuote';
@@ -13,6 +15,11 @@ export function CartPage() {
   const quote = useCartQuote(cart.items);
   const navigate = useNavigate();
   const [notices, setNotices] = useState<string[]>([]);
+  // Same region check as the product page: can each key be activated where
+  // the buyer is? (A warning only: buying a key for another region is allowed.)
+  const { region, worksIn } = useRegion();
+  const filters = useFilters();
+  const buyerRegionName = filters.data?.regions.find((r) => r.code === region)?.name ?? region;
 
   // Stock shrank since the item was added -> lower the quantity to what's
   // available, and say so instead of changing it silently.
@@ -75,6 +82,11 @@ export function CartPage() {
                 {line.seller ? `Sold by ${line.seller.name}` : ''}
               </span>
               {line.problem === 'unavailable' && <span className={styles.problem}>No longer available. Please remove it.</span>}
+              {line.product && line.problem !== 'unavailable' && !worksIn(line.product.region_code) && (
+                <span className={styles.problem}>
+                  {line.product.region} key: can't be activated in {buyerRegionName}
+                </span>
+              )}
             </div>
 
             {line.problem !== 'unavailable' && (
