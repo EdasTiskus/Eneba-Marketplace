@@ -19,7 +19,7 @@
  * be published: it contains unredacted context.
  *
  * Redacted (and nothing else): secrets (Laravel APP_KEYs, Neon passwords,
- * database URLs with credentials, GitHub tokens), email addresses, and the
+ * database URLs with credentials, GitHub tokens, Stripe keys), email addresses, and the
  * local Windows username (replaced with <user>).
  *
  * Fail-closed: the output is scanned again after redaction; if anything
@@ -95,6 +95,8 @@ $redactions = [
     '/npg_[A-Za-z0-9]{6,}/' => '[REDACTED_DB_PASSWORD]',
     '/(postgres(?:ql)?:\/\/)(?!user:password@)[^\s:\/"]+:[^\s@"]+@/' => '$1[REDACTED]@',
     '/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/' => '[REDACTED_GITHUB_TOKEN]',
+    // Stripe secret/restricted/publishable keys and webhook signing secrets.
+    '/\b(?:(?:sk|rk|pk)_(?:test|live)|whsec)_[A-Za-z0-9]{16,}/' => '[REDACTED_STRIPE_KEY]',
     '/[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com|anthropic\.com|example\.com)[A-Za-z0-9.-]+\.[a-z]{2,}/' => '[REDACTED_EMAIL]',
 ];
 foreach (localUsernames() as $name) {

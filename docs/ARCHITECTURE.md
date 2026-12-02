@@ -15,11 +15,11 @@ The brief says "a few features done extensively beat many fitting minimal requir
 | **Search** | Deep: typo-tolerant, partial names, ranked, available from every page |
 | **Checkout** | Deep: no double-selling, server-side pricing, idempotent, owner-only key access |
 | Store / filters | Medium: platform, region, price, sort, pagination |
-| Homepage | Medium: backend-driven layout, 3 block types |
+| Homepage | Medium: backend-driven layout, 4 block types (banner, platforms, deals, best sellers) |
 | Product page | Medium: details + multi-seller offers |
 | Auth | Simple: register, login, logout, order history |
 
-**Deliberate shortcuts:** single currency (EUR); no admin panel (data comes from seeders); simulated payment; keys shown in order history instead of emailed.
+**Deliberate shortcuts:** single currency (EUR); no admin panel (data comes from seeders); simulated payment by default (Stripe test mode optional, see Checkout); keys shown in order history instead of emailed.
 
 ## Data model
 
@@ -90,7 +90,8 @@ Two steps, mirroring real payment providers.
 
 **`POST /api/orders/{id}/pay`** with test card details:
 
-- `PaymentGateway` interface, implemented by `FakePaymentGateway` (`4242…` succeeds, `4000…0002` declines). Laravel's service container injects it. Stripe test mode can be added later as a second implementation.
+- `PaymentGateway` interface, implemented by `FakePaymentGateway` (`4242…` succeeds, `4000…0002` declines) and `StripePaymentGateway` (Stripe test mode: one confirmed PaymentIntent, order id as idempotency key; the test cards map to Stripe's test payment methods because raw card numbers must not be sent to Stripe from our server). Laravel's service container injects the one chosen in `AppServiceProvider`; Stripe only with a test key. A provider outage → `503`, the order stays pending and can be retried.
+- Reservation limits: at most 10 keys per order and 3 unpaid (unexpired) orders per user, checked with the user's row locked so parallel requests can't both pass.
 - Success: order → `paid`, keys → `sold`. Failure: order → `failed`, keys → `available`.
 
 Safety properties:
@@ -124,7 +125,8 @@ backend/                  Laravel
   app/Services/           Search, Checkout, Payments, Home blocks
   database/               migrations, seeders, factories
   routes/api.php
-  tests/Feature/          Search, Checkout, Auth
+  app/Console/Commands/   demo:restock
+  tests/Feature/          Search, Catalog, Checkout (+ concurrency, Stripe), Auth, Home, seeders
 frontend/                 Vite + React + TS
   src/api/                typed fetch client + types
   src/components/         shared UI (Header/SearchBar, ProductCard, PriceTag…)
@@ -148,7 +150,8 @@ docs/                     this file, exported agent chat log
 
 - Every push to `main` redeploys both Render and Vercel.
 - The container's `entrypoint.sh` runs `config:cache`, `route:cache` and `migrate --force` on every start, so **changing an env var on Render needs a redeploy** to take effect.
-- Render env vars: `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `LOG_CHANNEL=stderr`, `DB_CONNECTION=pgsql`, `DB_URL` (Neon direct), `DB_SSLMODE=require`, `FRONTEND_URLS` (Vercel origin only, no trailing slash).
+- Render env vars: `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `LOG_CHANNEL=stderr`, `DB_CONNECTION=pgsql`, `DB_URL` (Neon direct), `DB_SSLMODE=require`, `FRONTEND_URLS` (Vercel origin only, no trailing slash). Demo: `SEED_DEMO_DATA=true` (on every start: seeders add only what's missing, then `demo:restock`), `DEMO_USER_PASSWORD`. Payments: `PAYMENT_GATEWAY=stripe` + `STRIPE_SECRET` (test key only; otherwise the fake gateway is used).
+- Growing the catalog: add rows to `CatalogSeeder::PRODUCTS` (and images to `ImageSeeder`). The next deploy creates the products whose slug doesn't exist yet; existing products, offers, keys and orders are never modified.
 - Vercel env var: `VITE_API_URL` (Render URL). Not secret: `VITE_*` values are compiled into the public bundle.
 - Proxy trust: Render's load balancer terminates HTTPS. Laravel trusts only `X-Forwarded-For` and `X-Forwarded-Proto` (not Host/Port/Prefix), so the client IP is best effort and never the only security check.
 
