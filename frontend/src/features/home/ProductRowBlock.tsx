@@ -16,10 +16,7 @@ export function ProductRowBlock({ section }: { section: HomeSection }) {
 
   return (
     <section className={styles.row}>
-      <div className={styles.rowHeader}>
-        <h2>{section.title}</h2>
-        <Link to={seeAll}>See all →</Link>
-      </div>
+      <h2 className={styles.rowTitle}>{section.title}</h2>
 
       {products.isPending ? (
         <div className={styles.cards}>
@@ -37,6 +34,13 @@ export function ProductRowBlock({ section }: { section: HomeSection }) {
           ))}
         </div>
       )}
+
+      {/* Like Eneba: an outlined "See all" button centred under the row. */}
+      <div className={styles.seeAllRow}>
+        <Link to={seeAll} className={styles.seeAll}>
+          See all
+        </Link>
+      </div>
     </section>
   );
 }

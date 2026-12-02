@@ -1,9 +1,8 @@
 .card {
   display: flex;
   flex-direction: column;
+  height: 100%;
   background: var(--color-surface);
-  border-radius: var(--radius);
-  overflow: hidden;
   color: var(--color-text);
   text-decoration: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -11,23 +10,37 @@
 
 .card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
 .coverWrap {
   position: relative;
 }
 
-.discount {
+/* Cards are square-cornered like Eneba's; covers inside them too. */
+.coverWrap > * {
+  border-radius: 0;
+}
+
+/* Keep the placeholder's title clear of the platform strip on top of it. */
+.coverWrap > [role='img'] {
+  padding-bottom: 34px;
+}
+
+.platformStrip {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  padding: 2px var(--space-2);
-  border-radius: 4px;
-  background: var(--color-accent);
-  color: #1b0b3d;
-  font-size: 13px;
-  font-weight: 800;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-overlay);
+  backdrop-filter: blur(2px);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .body {
@@ -40,38 +53,48 @@
 
 .title {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
 }
 
-.meta {
-  margin: 0;
+.type {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-weight: 600;
 }
 
-.priceRow {
-  margin: auto 0 0;
+.region {
+  color: var(--color-region);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.priceBlock {
+  margin-top: auto;
   padding-top: var(--space-2);
+}
+
+.fromRow {
+  margin: 0;
   display: flex;
   align-items: baseline;
-  gap: var(--space-2);
-}
-
-.from {
+  gap: var(--space-1);
   color: var(--color-text-muted);
   font-size: 12px;
+  font-weight: 700;
 }
 
-.price {
-  font-size: 18px;
+.discount {
+  color: var(--color-discount);
   font-weight: 800;
 }
 
-.listPrice {
-  color: var(--color-text-muted);
-  font-size: 12px;
+.price {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 800;
 }
 
 .soldOut {
@@ -80,4 +103,10 @@
   color: var(--color-danger);
   font-weight: 700;
   font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .price {
+    font-size: 18px;
+  }
 }

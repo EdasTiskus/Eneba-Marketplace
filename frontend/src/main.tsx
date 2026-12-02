@@ -8,6 +8,9 @@ import { Layout } from './components/Layout';
 import { AuthProvider } from './features/auth/AuthContext';
 import { RequireAuth } from './features/auth/RequireAuth';
 import { CartProvider } from './features/cart/CartContext';
+import { RegionProvider } from './features/region/RegionContext';
+import { WishlistProvider } from './features/wishlist/WishlistContext';
+import { WishlistPage } from './pages/WishlistPage';
 import { HomePage } from './pages/HomePage';
 import { StorePage } from './pages/StorePage';
 import { ProductPage } from './pages/ProductPage';
@@ -41,6 +44,7 @@ const router = createBrowserRouter([
       { path: '/store', element: <StorePage /> },
       { path: '/products/:slug', element: <ProductPage /> },
       { path: '/cart', element: <CartPage /> },
+      { path: '/wishlist', element: <WishlistPage /> },
       // Signed-in only: guests go to /login?redirect=/checkout and come back.
       { path: '/checkout', element: <RequireAuth><CheckoutPage /></RequireAuth> },
       { path: '/orders', element: <RequireAuth><OrdersPage /></RequireAuth> },
@@ -53,13 +57,17 @@ const router = createBrowserRouter([
 ]);
 
 // Entry point: mounts the React app into <div id="root"> in index.html.
-// Providers make server cache, auth and cart available to every page.
+// Providers make server cache, auth, cart, wishlist and region available to every page.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <CartProvider>
-          <RouterProvider router={router} />
+          <WishlistProvider>
+            <RegionProvider>
+              <RouterProvider router={router} />
+            </RegionProvider>
+          </WishlistProvider>
         </CartProvider>
       </AuthProvider>
     </QueryClientProvider>

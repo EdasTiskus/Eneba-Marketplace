@@ -1,25 +1,37 @@
 /*
   Design tokens: the single source of truth for colours, spacing and type.
   Components use var(--token) instead of hardcoding values.
-  PROVISIONAL values: to be sampled from eneba.com during the styling pass.
+  Values sampled from eneba.com's computed styles (styling pass, day 3).
 */
-:root {
-  --color-bg: #1b0b3d;
-  --color-surface: #2a1660;
-  --color-text: #ffffff;
-  --color-text-muted: #b9b0d6;
-  --color-accent: #ffd23f;
-  --color-success: #3ddc84;
-  --color-danger: #ff5c5c;
+@import '@fontsource/metropolis/400.css';
+@import '@fontsource/metropolis/600.css';
+@import '@fontsource/metropolis/700.css';
+@import '@fontsource/metropolis/800.css';
 
-  --radius: 8px;
+:root {
+  --color-bg: #4618ac;              /* vivid violet page background */
+  --color-surface: #1f0a4d;         /* cards, panels, header bars */
+  --color-surface-raised: #2c1170;  /* hover states, inputs on dark surfaces */
+  --color-overlay: rgba(0, 0, 0, 0.25); /* category strip over the violet */
+  --color-border: rgba(255, 255, 255, 0.18);
+  --color-text: #ffffff;
+  --color-text-muted: #b3aac9;
+  --color-accent: #fad318;          /* yellow call-to-action */
+  --color-on-accent: #1f0a4d;       /* text on yellow */
+  --color-discount: #84e916;        /* "-60%" and savings */
+  --color-region: #5fe3c8;          /* "GLOBAL" / region labels */
+  --color-success: #84e916;
+  --color-danger: #ff6b6b;
+
+  --radius: 2px; /* Eneba's look is nearly square */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
   --space-4: 24px;
   --space-5: 40px;
 
-  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Metropolis (SIL Open Font License), self-hosted via @fontsource. */
+  --font-family: 'Metropolis', Arial, Helvetica, sans-serif;
 }
 
 *,
@@ -44,4 +56,11 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-family);
+}
+
+/* Form controls don't inherit the page font by default. */
+button,
+input,
+select {
+  font-family: inherit;
 }

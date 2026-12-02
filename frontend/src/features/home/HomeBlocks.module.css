@@ -38,7 +38,7 @@
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius);
   background: var(--color-accent);
-  color: #1b0b3d;
+  color: var(--color-on-accent);
   font-weight: 800;
   text-decoration: none;
 }
@@ -183,6 +183,86 @@
   .cardSlot,
   .cardSkeleton {
     flex: 0 0 44%;
+    scroll-snap-align: start;
+  }
+}
+
+/* ---- Styling pass: Eneba-like headings, "See all", platform tiles ---- */
+.rowTitle {
+  margin: 0 0 var(--space-3);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.seeAllRow {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-4);
+}
+
+.seeAll {
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.seeAll:hover {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--space-2);
+}
+
+.platformTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 104px;
+  padding: var(--space-3) var(--space-2);
+  background: var(--color-overlay);
+  color: var(--color-text);
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.15s;
+}
+
+.platformTile:hover {
+  background: var(--color-surface);
+}
+
+.platformName {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.platformCount {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .rowTitle {
+    font-size: 22px;
+  }
+
+  /* Swipeable tiles on phones, like the product rows. */
+  .platforms {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .platformTile {
+    flex: 0 0 30%;
+    min-height: 92px;
     scroll-snap-align: start;
   }
 }

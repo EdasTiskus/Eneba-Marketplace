@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ApiError } from '../api/client';
-import { useProduct } from '../api/catalog';
+import { useFilters, useProduct } from '../api/catalog';
 import type { Offer } from '../api/types';
+import { CheckIcon, XIcon } from '../components/Icons';
 import { ProductCover } from '../components/ProductCover';
 import { StatusMessage } from '../components/StatusMessage';
 import { MAX_QUANTITY, useCart } from '../features/cart/useCart';
+import { useRegion } from '../features/region/useRegion';
+import { WishlistButton } from '../features/wishlist/WishlistButton';
 import { formatPrice } from '../lib/format';
 import styles from './ProductPage.module.css';
 
@@ -52,6 +55,8 @@ export function ProductPage() {
             </div>
           </div>
 
+          <RegionCheck productRegionCode={p.region.code} productRegionName={p.region.name} />
+
           <div className={styles.priceBox}>
             {p.price_cents !== null ? (
               <>
@@ -66,6 +71,10 @@ export function ProductPage() {
             ) : (
               <span className={styles.soldOut}>Currently out of stock</span>
             )}
+          </div>
+
+          <div className={styles.wishlistRow}>
+            <WishlistButton slug={p.slug} title={p.title} variant="inline" />
           </div>
 
           {p.description && <p className={styles.description}>{p.description}</p>}
@@ -97,6 +106,26 @@ export function ProductPage() {
         </ul>
       </section>
     </article>
+  );
+}
+
+// Can this key be activated where the buyer is? (Region from the header selector.)
+// A wrong-region key is the most common reason a game key "doesn't work".
+function RegionCheck({ productRegionCode, productRegionName }: { productRegionCode: string; productRegionName: string }) {
+  const { region, worksIn } = useRegion();
+  const filters = useFilters();
+  const buyerRegionName = filters.data?.regions.find((r) => r.code === region)?.name ?? region;
+  const ok = worksIn(productRegionCode);
+
+  return (
+    <p className={`${styles.regionCheck} ${ok ? styles.regionOk : styles.regionBad}`}>
+      {ok ? <CheckIcon size={18} /> : <XIcon size={18} />}
+      {ok
+        ? productRegionCode === 'global'
+          ? `Global key: works in ${buyerRegionName}`
+          : `Works in ${buyerRegionName}`
+        : `${productRegionName} key: can't be activated in ${buyerRegionName}`}
+    </p>
   );
 }
 

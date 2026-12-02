@@ -143,7 +143,7 @@
   padding: 1px var(--space-2);
   border-radius: 4px;
   background: var(--color-success);
-  color: #0b2a17;
+  color: var(--color-on-accent);
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
@@ -165,7 +165,7 @@
   border: none;
   border-radius: var(--radius);
   background: var(--color-accent);
-  color: #1b0b3d;
+  color: var(--color-on-accent);
   font-weight: 800;
   cursor: pointer;
 }
@@ -230,5 +230,34 @@
 
   .offer {
     grid-template-columns: 1fr auto;
+  }
+}
+
+/* "Works in Europe" / "Can't be activated in ..." */
+.regionCheck {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.regionOk {
+  color: var(--color-discount);
+}
+
+.regionBad {
+  color: var(--color-danger);
+}
+
+.wishlistRow {
+  display: flex;
+}
+
+@media (max-width: 700px) {
+  .regionCheck,
+  .wishlistRow {
+    grid-column: 1 / -1;
   }
 }

@@ -138,7 +138,7 @@
   border: none;
   border-radius: var(--radius);
   background: var(--color-accent);
-  color: #1b0b3d;
+  color: var(--color-on-accent);
   font-size: 17px;
   font-weight: 800;
   cursor: pointer;

@@ -85,7 +85,7 @@
   border: none;
   border-radius: 6px;
   background: var(--color-accent);
-  color: #1b0b3d;
+  color: var(--color-on-accent);
   font-weight: 700;
   cursor: pointer;
 }

@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useSearchSuggestions } from '../api/catalog';
 import { formatPrice } from '../lib/format';
 import { useDebouncedValue } from '../lib/useDebouncedValue';
+import { SearchIcon } from './Icons';
 import styles from './SearchBar.module.css';
 
 // Header search, available on every page.
@@ -61,10 +62,11 @@ export function SearchBar() {
 
   return (
     <form className={styles.search} role="search" onSubmit={goToResults}>
+      <SearchIcon className={styles.icon} size={20} />
       <input
         type="search"
         className={styles.input}
-        placeholder="Search games, DLC, gift cards…"
+        placeholder="Search games and gift cards"
         aria-label="Search products"
         aria-autocomplete="list"
         aria-expanded={items.length > 0}

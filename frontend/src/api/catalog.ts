@@ -29,6 +29,15 @@ export function useProducts(params: CatalogParams) {
   });
 }
 
+// Several specific products in ONE request (the wishlist page).
+export function useProductsBySlugs(slugs: string[]) {
+  return useQuery({
+    queryKey: ['products-by-slugs', slugs],
+    queryFn: async () => (await apiGet<Paginated<ProductSummary>>('/api/products', { slugs, per_page: 48 })).data,
+    enabled: slugs.length > 0,
+  });
+}
+
 // Search-as-you-type suggestions: the same endpoint as the full results, just
 // the top 5, so suggestions and the results page can never disagree.
 export function useSearchSuggestions(query: string) {
