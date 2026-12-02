@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\FilterController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
+use App\Services\Payments\PaymentGateway;
+use App\Services\Payments\StripePaymentGateway;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +23,8 @@ Route::get('/health', function () {
             'status' => 'ok',
             'database' => 'ok',
             'db_version' => $version,
+            // Which payment gateway checkout uses (no secrets, just the name).
+            'payment_gateway' => app(PaymentGateway::class) instanceof StripePaymentGateway ? 'stripe_test' : 'fake',
             'time' => now()->toIso8601String(),
         ]);
     } catch (Throwable $e) {

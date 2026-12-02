@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\Payments\FakePaymentGateway;
 use App\Services\Payments\PaymentGateway;
+use App\Services\Payments\StripePaymentGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -17,9 +18,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Dependency injection: whoever asks for a PaymentGateway gets the fake
-        // one. Adding Stripe test mode later = a new class + this one line.
-        $this->app->bind(PaymentGateway::class, FakePaymentGateway::class);
+        // Dependency injection: whoever asks for a PaymentGateway gets the one
+        // chosen here (like registering an interface in ASP.NET Core's DI).
+        $this->app->bind(PaymentGateway::class, function (): PaymentGateway {
+            $secret = (string) config('services.stripe.secret');
+            // Stripe only with a TEST key (sk_test_ / rk_test_). A live key or
+            // no key falls back to the fake gateway: this demo must never be
+            // able to charge real money, whatever the environment says.
+            $isTestKey = str_starts_with($secret, 'sk_test_') || str_starts_with($secret, 'rk_test_');
+
+            if (config('services.payments.gateway') === 'stripe' && $isTestKey) {
+                return new StripePaymentGateway($secret);
+            }
+
+            return new FakePaymentGateway;
+        });
     }
 
     /**

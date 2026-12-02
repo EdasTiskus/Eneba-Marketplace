@@ -7,8 +7,9 @@ namespace App\Services\Payments;
  * CheckoutService depends on this interface only; which implementation is
  * used is decided in AppServiceProvider (dependency injection).
  *
- * Today: FakePaymentGateway (test cards). Later: a StripePaymentGateway in
- * test mode can be added without touching the checkout logic.
+ * Implementations: FakePaymentGateway (test cards, no network, the default)
+ * and StripePaymentGateway (Stripe test mode). Adding Stripe didn't change
+ * a line of the checkout logic.
  */
 interface PaymentGateway
 {

@@ -14,6 +14,17 @@ return [
     |
     */
 
+    // Which PaymentGateway checkout uses (see AppServiceProvider):
+    //   fake   = built-in test cards, no network (default)
+    //   stripe = Stripe test mode; needs a TEST secret key, else falls back to fake
+    'payments' => [
+        'gateway' => env('PAYMENT_GATEWAY', 'fake'),
+    ],
+
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),   // sk_test_... (set in .env / Render, never in git)
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
