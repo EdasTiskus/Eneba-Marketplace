@@ -19,7 +19,8 @@
  * be published: it contains unredacted context.
  *
  * Redacted (and nothing else): secrets (Laravel APP_KEYs, Neon passwords,
- * database URLs with credentials, GitHub tokens, Stripe keys), email addresses, and the
+ * database URLs with credentials, GitHub tokens, Stripe keys), email addresses
+ * (and their name part on its own), and the
  * local Windows username (replaced with <user>).
  *
  * Fail-closed: the output is scanned again after redaction; if anything
@@ -97,8 +98,18 @@ $redactions = [
     '/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/' => '[REDACTED_GITHUB_TOKEN]',
     // Stripe secret/restricted/publishable keys and webhook signing secrets.
     '/\b(?:(?:sk|rk|pk)_(?:test|live)|whsec)_[A-Za-z0-9]{16,}/' => '[REDACTED_STRIPE_KEY]',
-    '/[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com|anthropic\.com|example\.com)[A-Za-z0-9.-]+\.[a-z]{2,}/' => '[REDACTED_EMAIL]',
+    // (?i) inside the exclusion: "Buyer@Example.com" in a test is still a test address.
+    '/[A-Za-z0-9._%+-]+@(?!(?i)users\.noreply\.github\.com|anthropic\.com|example\.com)[A-Za-z0-9.-]+\.[a-z]{2,}/' => '[REDACTED_EMAIL]',
 ];
+// The part before "@" of every redacted email address, wherever it appears
+// on its own (e.g. typed as a search pattern), so the address can't be
+// pieced back together. Only parts of 5+ characters, to avoid hitting words.
+preg_match_all('/([A-Za-z0-9._%+-]+)@(?!(?i)users\.noreply\.github\.com|anthropic\.com|example\.com)[A-Za-z0-9.-]+\.[a-z]{2,}/', $doc, $emailMatches);
+foreach (array_unique($emailMatches[1]) as $localPart) {
+    if (strlen($localPart) >= 5) {
+        $redactions['/(?<![A-Za-z0-9])'.preg_quote($localPart, '/').'(?![A-Za-z0-9])/i'] = '[REDACTED_EMAIL_NAME]';
+    }
+}
 foreach (localUsernames() as $name) {
     // Whole word, any case: C:\Users\Name, C:\\Users\\Name, /c/Users/Name, ...
     // (Longer words that merely start with the name are left alone.)
