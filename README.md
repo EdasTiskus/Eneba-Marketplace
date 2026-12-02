@@ -202,7 +202,7 @@ Optional settings in `backend/.env`: `DEMO_USER_PASSWORD` (creates the demo
 account), `PAYMENT_GATEWAY=stripe` with `STRIPE_SECRET=sk_test_…` (Stripe test
 mode).
 
-**Tests** (72 backend tests, on real PostgreSQL because search and checkout
+**Tests** (73 backend tests, on real PostgreSQL because search and checkout
 depend on Postgres features):
 
 ```bash
