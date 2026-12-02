@@ -25,9 +25,13 @@ export function ProductCover({ title, platform, imageUrl, size = 'card', showPla
   const className = `${styles.cover} ${size === 'large' ? styles.large : ''}`;
 
   if (imageUrl && imageUrl !== failedUrl) {
+    // eneba's images are box art: platform bar at the top, age rating at the
+    // bottom. Cropped from the bottom, the top bar stays whole. Steam's library
+    // art is made to be cropped evenly, so it stays centred.
+    const boxArt = imageUrl.startsWith('https://imgproxy.eneba.games/');
     return (
       <img
-        className={`${className} ${imageUrl === wideUrl ? styles.wide : ''}`}
+        className={`${className} ${boxArt ? styles.anchorTop : ''} ${imageUrl === wideUrl ? styles.wide : ''}`}
         onLoad={(e) => {
           if (e.currentTarget.naturalWidth > e.currentTarget.naturalHeight) setWideUrl(imageUrl);
         }}

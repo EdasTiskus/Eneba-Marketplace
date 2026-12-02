@@ -17,7 +17,6 @@ use Illuminate\Database\Seeder;
  *  - Games: Steam's vertical library art (600x900), by Steam app id.
  *  - DLC, gift cards, Minecraft: product images from eneba.com. Steam has no
  *    library art for these DLCs (404), and gift cards/Minecraft aren't on Steam.
- *    Newer DLC use Steam's landscape capsule instead (STEAM_WIDE_COVERS).
  *    eneba's URLs are signed by their image proxy, so they must stay exactly
  *    as copied (changing e.g. the size breaks the signature).
  *  - Banners: Steam's wide "library hero" art (1920x620) where it exists.
@@ -74,23 +73,21 @@ class ImageSeeder extends Seeder
     ];
 
     /**
-     * DLC with no portrait art on Steam (library_600x900 is 404): Steam's
-     * landscape capsule (capsule_616x353), which the frontend shows whole
-     * instead of cropping. Title => Steam app id.
+     * Product title => eneba image path (after the host). All portrait: every
+     * product has a portrait cover (checked: no landscape images in the catalog).
      */
-    private const STEAM_WIDE_COVERS = [
-        // Every portrait image of this one has a platform bar printed on it
-        // (eneba's PC box art: a "STEAM" bar that our 3:4 crop cut in half).
-        'Elden Ring: Shadow of the Erdtree' => 2778580,
-        'Monster Hunter World: Iceborne' => 1118010,
-        'Starfield: Shattered Space' => 2721670,
-        'Dark Souls III: The Ringed City' => 506971,
-        'Diablo IV: Vessel of Hatred' => 3043530,
-        'Fallout 4: Far Harbor' => 435881,
-    ];
-
-    /** Product title => eneba image path (after the host). */
     private const ENEBA_COVERS = [
+        // DLC without portrait art on Steam (library_600x900 is 404): eneba's
+        // PC/Steam box art. The frontend anchors eneba images at the top, so
+        // the Erdtree box art's "STEAM" bar stays whole (centre crop halved it).
+        'Elden Ring: Shadow of the Erdtree' => 'vl9_3h1UBuuzYIYE0-AJEgTAX6DgmOWlzthTC8XojGI/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9B/SkNIVUtKLVVaOG9p/Q05tU1g4ZFc3T2dB/UUY0Y3hMcVNzRlJ4/Qm5tdmpzLmpwZw',
+        'Monster Hunter World: Iceborne' => '-iraPn3wCBAcErEI7uHRvy3m29Ot6153n_CAjCTksTk/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy82/Tm55b2lraXhxNEx5/aEhCbi1JWlhqcVFx/VnV3X0lnY0prUGk2/bkoydDlJLmpwZWc',
+        'Starfield: Shattered Space' => 'jdDdcWmSECzqdmNVmBJcb_fhC7X96NIMpFLZ135lrOw/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9p/dkRnVFU2cUtBRk1f/cFRxYy1rYXVrOG9h/NExreEZOdTNKTkhw/QlUxblh3LmpwZw',
+        'Dark Souls III: The Ringed City' => 'qOL6Qh1vzKcswACNh_Gq3TouC-fyW4VWvHnDAihu7x4/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9Y/Rk9PeDJYZGhDT0RQ/QURITGxpYXllcktV/QnNFc3VnaW9jTGZz/XzVVaUdnLmpwZWc',
+        // eneba only lists Xbox versions of this DLC; the standard edition art
+        // has no platform branding on it, so it fits our Battle.net product.
+        'Diablo IV: Vessel of Hatred' => 'dzFL0QBCOSs2H72Bm6zZz1wwQG8Uw2lcjMTr730YNPs/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9M/eXVTM014M1BTbGF2/bVBrbllQZUNrWHZv/VjRSamVoNFhTWnVX/eDZxT3U0LmpwZw',
+        'Fallout 4: Far Harbor' => 'i2ueJPpUvRQDCb0K2OIuIIR3fQCTMSVwXeAsoPBie3M/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9X/NVR6Y3NDLmpwZw',
         'Minecraft' => 'kyO3I6VR4R1W0-GCtSyiRNXy3HiJqhz7b0AUrIqTKEg/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy93/NV9aR2wxaHJ2Unpu/THpTVlhUZW4yUjlZ/eE5SRkd3M0JZUk5Q/UlRQejJFLnBuZw',
         'Cyberpunk 2077: Phantom Liberty' => 'aKiSaBVzZbU3VhX8OdGqbmEq79p_SefPxKTndU2IeMU/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9J/VVBHSnNmd0ZlNTdj/b08tTWNOYm5UdUFE/QVZtc1lxWUtkQVpC/bW45cVVvLmpwZw',
         'The Witcher 3: Wild Hunt - Blood and Wine' => 'rBQTzcjaWybkdMtMvn7e5tRVJOn8zLBoza1m9uOdO6Y/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9X/RmF0b0Jfa3FCc2pO/UjBNQ2lnYUd0c0E4/b05qTl8yaHJGUDNG/WFVpODNZLmpwZw',
@@ -121,9 +118,6 @@ class ImageSeeder extends Seeder
         }
         foreach (self::ENEBA_COVERS as $title => $path) {
             $covers[$title] = self::ENEBA.$path;
-        }
-        foreach (self::STEAM_WIDE_COVERS as $title => $appId) {
-            $covers[$title] = self::STEAM."{$appId}/capsule_616x353.jpg";
         }
 
         $products = 0;

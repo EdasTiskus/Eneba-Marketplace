@@ -19,10 +19,13 @@ export type CatalogParams = {
 // React Query hooks. Each returns { data, isPending, isError, ... } and caches
 // results by `queryKey`: going back to a page you've seen is instant.
 
+// 20 fills every row of the store grid: 5, 4 or 2 columns (StorePage.module.css).
+export const PAGE_SIZE = 20;
+
 export function useProducts(params: CatalogParams) {
   return useQuery({
     queryKey: ['products', params],
-    queryFn: () => apiGet<Paginated<ProductSummary>>('/api/products', { ...params, per_page: 24 }),
+    queryFn: () => apiGet<Paginated<ProductSummary>>('/api/products', { ...params, per_page: PAGE_SIZE }),
     // While a new filter/page loads, keep showing the previous results
     // instead of flashing an empty grid.
     placeholderData: keepPreviousData,

@@ -26,6 +26,9 @@ class ProductCatalog
 
     public const DEFAULT_SORT = 'newest';
 
+    /** Fills every row of the store grid (5, 4 or 2 columns). */
+    public const DEFAULT_PER_PAGE = 20;
+
     /**
      * Minimum word_similarity for a typo to count as a match. Measured on the
      * catalog: real typos scored 0.40-0.81 ("rign"->ring 0.40, "pallworld" 0.73),
@@ -41,7 +44,7 @@ class ProductCatalog
      * @param  array{q?: string, platform?: list<string>, region?: list<string>, type?: list<string>,
      *               price_min?: int, price_max?: int, in_stock?: bool, sort?: string}  $filters
      */
-    public function list(array $filters, int $perPage = 24): LengthAwarePaginator
+    public function list(array $filters, int $perPage = self::DEFAULT_PER_PAGE): LengthAwarePaginator
     {
         // Outer query over the priced subquery, so price_cents can be used in
         // WHERE/ORDER BY like a normal column (Postgres can't filter on a

@@ -119,10 +119,39 @@
   text-decoration: none;
 }
 
+/* Cards exactly as wide as in the store (--card-width, tokens.css), and one
+   full row per block: 6 fit on desktop, 5 on small laptops, 4 on tablets.
+   The API sends 8; the ones that don't fit the row are hidden, so a row is
+   never half empty. Leftover space goes between the cards. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, var(--card-width));
+  justify-content: space-between;
   gap: var(--space-3);
+}
+
+.cards > :nth-child(n + 7) {
+  display: none;
+}
+
+@media (max-width: 1150px) {
+  .cards {
+    grid-template-columns: repeat(5, var(--card-width));
+  }
+
+  .cards > :nth-child(n + 6) {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(4, var(--card-width));
+  }
+
+  .cards > :nth-child(n + 5) {
+    display: none;
+  }
 }
 
 .cardSlot {
@@ -166,13 +195,6 @@
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
     animation: none;
-  }
-}
-
-/* Tablets: 3 cards */
-@media (max-width: 1000px) {
-  .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -221,9 +243,14 @@
     padding-bottom: var(--space-2);
   }
 
+  /* A swipe row shows all 8 (none hidden), each as wide as a store card. */
+  .cards > :nth-child(n + 5) {
+    display: flex;
+  }
+
   .cardSlot,
   .cardSkeleton {
-    flex: 0 0 44%;
+    flex: 0 0 var(--card-width);
     scroll-snap-align: start;
   }
 }
@@ -275,9 +302,12 @@
   display: none;
 }
 
-/* Icon + name, no box. A soft highlight on hover / keyboard focus. */
+/* Icon + name, no box. A soft highlight on hover / keyboard focus.
+   flex-grow 1: the items share the full row width equally (spread evenly,
+   like eneba.com). min-width still applies, so on a narrow screen they
+   overflow and the row scrolls instead of squeezing. */
 .platformItem {
-  flex: 0 0 auto;
+  flex: 1 0 auto;
   min-width: 112px;
   display: flex;
   flex-direction: column;

@@ -32,6 +32,35 @@
 
   /* Metropolis (SIL Open Font License), self-hosted via @fontsource. */
   --font-family: 'Metropolis', Arial, Helvetica, sans-serif;
+
+  /* Product card width, ONE definition for every page, so a card is the
+     same size in the store and on the homepage. It's the width of a store
+     column: (page content - filter sidebar - gaps) / columns.
+     100cqi = the width of the page's main area (Layout's <main> is a CSS
+     container), so it is the same number on every page. */
+  --filters-width: 240px;
+  --card-width: calc((100cqi - var(--filters-width) - var(--space-4) - 4 * var(--space-3)) / 5);
+}
+
+/* Store columns per screen size: 5 (desktop), 4 (tablet), 2 (phone). With 20
+   products per page every row is full at every size (20 = 5×4 = 4×5 = 2×10). */
+@media (max-width: 1150px) {
+  :root {
+    --card-width: calc((100cqi - var(--filters-width) - var(--space-4) - 3 * var(--space-3)) / 4);
+  }
+}
+
+/* The filter sidebar collapses into a "Filters" button below 900px. */
+@media (max-width: 900px) {
+  :root {
+    --card-width: calc((100cqi - 3 * var(--space-3)) / 4);
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --card-width: calc((100cqi - var(--space-2)) / 2);
+  }
 }
 
 *,

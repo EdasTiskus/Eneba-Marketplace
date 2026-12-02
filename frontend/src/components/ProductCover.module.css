@@ -14,7 +14,13 @@
   max-width: 320px;
 }
 
-/* Landscape art: shown whole on a dark card instead of cropped (see ProductCover). */
+/* Box art (eneba images): crop from the bottom so the top platform bar stays whole. */
+.anchorTop {
+  object-position: center top;
+}
+
+/* Landscape art (none in the catalog today; a fallback for future images):
+   shown whole on a dark card instead of cropped (see ProductCover). */
 .wide {
   object-fit: contain;
   background: var(--color-surface);

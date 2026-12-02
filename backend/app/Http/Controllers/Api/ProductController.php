@@ -15,7 +15,7 @@ class ProductController extends Controller
 {
     public function index(ProductIndexRequest $request, ProductCatalog $catalog): AnonymousResourceCollection
     {
-        $products = $catalog->list($request->validated(), $request->integer('per_page', 24));
+        $products = $catalog->list($request->validated(), $request->integer('per_page', ProductCatalog::DEFAULT_PER_PAGE));
 
         return ProductSummaryResource::collection($products);   // adds pagination meta/links
     }

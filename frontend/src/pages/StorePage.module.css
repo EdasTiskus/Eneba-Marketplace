@@ -1,6 +1,6 @@
 .layout {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: var(--filters-width) 1fr;
   gap: var(--space-4);
 }
 
@@ -82,11 +82,20 @@
   color: var(--color-text);
 }
 
+/* A fixed number of columns per screen size (5 / 4 / 2, see tokens.css), not
+   "as many as fit": with 20 products per page every row is then full. Each
+   column is exactly --card-width wide (same formula). */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-3);
   transition: opacity 0.15s;
+}
+
+@media (max-width: 1150px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .stale {
@@ -109,15 +118,12 @@
   cursor: pointer;
 }
 
-/* Phones: one column, products first; filters collapse behind the button. */
-@media (max-width: 760px) {
+/* Tablets and phones: products first; filters collapse behind the button
+   (beside the sidebar, 4 columns would be too narrow below 900px). */
+@media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
     gap: var(--space-3);
-  }
-
-  .title {
-    font-size: 24px;
   }
 
   .controls {
@@ -129,10 +135,6 @@
     display: inline-flex;
   }
 
-  .sortLabel {
-    display: none; /* the select's value already says what it is */
-  }
-
   .filters {
     display: none;
   }
@@ -140,8 +142,20 @@
   .filtersOpen {
     display: block;
   }
+}
 
-  /* Two cards per row on a phone instead of one huge card. */
+@media (max-width: 760px) {
+  .title {
+    font-size: 24px;
+  }
+
+  .sortLabel {
+    display: none; /* the select's value already says what it is */
+  }
+}
+
+/* Two cards per row on a phone instead of one huge card. */
+@media (max-width: 600px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);

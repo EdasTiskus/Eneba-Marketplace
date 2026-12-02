@@ -201,6 +201,9 @@
   max-width: 1280px;
   margin: 0 auto;
   padding: var(--space-4) var(--space-3) var(--space-5);
+  /* A CSS container: 100cqi inside = this element's content width, used by
+     --card-width (tokens.css) so cards are the same size on every page. */
+  container-type: inline-size;
 }
 
 .footer {
