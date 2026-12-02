@@ -80,7 +80,73 @@ export const XIcon = (p: IconProps) => (
   </Svg>
 );
 
-// ---- Generic category icons for platform shortcuts ----
+export const MenuIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </Svg>
+);
+
+export const ChevronLeftIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m15 6-6 6 6 6" />
+  </Svg>
+);
+
+export const ChevronRightIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m9 6 6 6-6 6" />
+  </Svg>
+);
+
+// ---- Platform icons: own simple drawings that SUGGEST each platform.
+// Deliberately not the real logos (those are trademarks). ----
+
+/** Steam: rising steam clouds. */
+export const SteamCloudIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 20a4 4 0 0 1-1-7.9 5.5 5.5 0 0 1 10.7-1.6A4 4 0 0 1 17.5 20z" />
+    <path d="M9 6.5c0-1.2 1.2-1.5 1.2-2.7M13.5 6.5c0-1.2 1.2-1.5 1.2-2.7" />
+  </Svg>
+);
+
+/** Xbox: a console tower. */
+export const ConsoleTowerIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="7" y="2.5" width="10" height="19" rx="1.5" />
+    <circle cx="12" cy="7" r="1.6" />
+    <path d="M10 16h4M10 18.5h4" />
+  </Svg>
+);
+
+/** Battle.net: crossed swords. */
+export const SwordsIcon = (p: IconProps) => (
+  <Svg {...p}>
+    {/* Sword 1: blade top-left -> bottom-right, crossguard, grip */}
+    <path d="M14.5 17.5 3 6V3h3l11.5 11.5" />
+    <path d="m13 19 6-6M16 16l4 4M19 21l2-2" />
+    {/* Sword 2: mirrored */}
+    <path d="M14.5 6.5 18 3h3v3l-3.5 3.5" />
+    <path d="m5 14 4 4M7 17l-3 3M3 19l2 2" />
+  </Svg>
+);
+
+/** EA app: a sports ball. */
+export const BallIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m12 7 4 3-1.5 4.5h-5L8 10z" />
+    <path d="M12 7V3M16 10l4-1.5M14.5 14.5 17 18M9.5 14.5 7 18M8 10 4 8.5" />
+  </Svg>
+);
+
+/** Ubisoft Connect: a spiral. */
+export const SpiralIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 12c0-1 .9-1.6 1.8-1.3 1.3.4 1.6 2 .9 3-1 1.4-3.2 1.5-4.5.3-1.6-1.5-1.5-4.1.1-5.6 2-1.8 5.2-1.6 7 .4 2.1 2.3 1.8 6-.6 8-2.7 2.3-6.9 1.9-9.2-.8" />
+  </Svg>
+);
+
+// ---- Generic category icons ----
 
 export const DesktopIcon = (p: IconProps) => (
   <Svg {...p}>

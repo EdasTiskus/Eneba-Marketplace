@@ -1,24 +1,15 @@
+import { useCallback, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../features/auth/useAuth';
 import { loginUrlFor } from '../features/auth/safeRedirect';
 import { useCart } from '../features/cart/useCart';
+import { CATEGORIES, DEALS_LINK } from '../features/nav/categories';
 import { useWishlist } from '../features/wishlist/useWishlist';
-import { CartIcon, HeartIcon, LogoutIcon, UserIcon } from './Icons';
+import { CategoryDrawer } from './CategoryDrawer';
+import { CartIcon, HeartIcon, LogoutIcon, MenuIcon, UserIcon } from './Icons';
 import { RegionSelector } from './RegionSelector';
 import { SearchBar } from './SearchBar';
 import styles from './Layout.module.css';
-
-// Shortcut links in the category row: plain links into the store with
-// filters (the store page itself is fully API-driven).
-const CATEGORIES = [
-  { label: 'All games', to: '/store?type=game' },
-  { label: 'Steam', to: '/store?platform=steam' },
-  { label: 'PlayStation', to: '/store?platform=playstation' },
-  { label: 'Xbox', to: '/store?platform=xbox' },
-  { label: 'Nintendo', to: '/store?platform=nintendo' },
-  { label: 'Gift cards', to: '/store?type=gift_card' },
-  { label: 'DLC', to: '/store?type=dlc' },
-];
 
 // Page frame shared by every route. <Outlet /> is where React Router renders
 // the page that matches the current URL.
@@ -28,6 +19,16 @@ export function Layout() {
   const wishlist = useWishlist();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  // useCallback keeps the SAME function between renders. The drawer's effect
+  // depends on it; a new function each render would re-run that effect and
+  // keep pulling focus back to the close button.
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+    menuButtonRef.current?.focus(); // give focus back to where it came from
+  }, []);
 
   // Don't bounce back to /login or /register after signing in from there.
   const here = location.pathname + location.search;
@@ -48,7 +49,10 @@ export function Layout() {
           </div>
 
           <div className={styles.actions}>
-            <RegionSelector />
+            {/* On phones the region selector lives in the side drawer instead. */}
+            <span className={styles.headerRegion}>
+              <RegionSelector />
+            </span>
 
             <NavLink to="/wishlist" className={styles.iconLink} aria-label={`Wishlist (${wishlist.slugs.length})`}>
               <HeartIcon />
@@ -103,22 +107,40 @@ export function Layout() {
           </div>
         </div>
 
-        <nav className={styles.categories} aria-label="Categories">
+        <div className={styles.categories}>
           <div className={styles.categoriesInner}>
-            <NavLink to="/store" end className={({ isActive }) => (isActive && !location.search ? styles.active : undefined)}>
-              Store
-            </NavLink>
-            {CATEGORIES.map((c) => (
-              <Link key={c.label} to={c.to} className={here === c.to ? styles.active : undefined}>
-                {c.label}
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className={styles.menuButton}
+              // Explicit name: on phones the visible text is display:none, which
+              // also hides it from screen readers (the button had no name there).
+              aria-label="Categories"
+              aria-expanded={drawerOpen}
+              aria-haspopup="dialog"
+              onClick={() => setDrawerOpen(true)}
+            >
+              <MenuIcon />
+              <span>Categories</span>
+            </button>
+            <nav className={styles.categoryLinks} aria-label="Categories">
+              <NavLink to="/store" end className={({ isActive }) => (isActive && !location.search ? styles.active : undefined)}>
+                Store
+              </NavLink>
+              {CATEGORIES.map((c) => (
+                <Link key={c.label} to={c.to} className={here === c.to ? styles.active : undefined}>
+                  {c.label}
+                </Link>
+              ))}
+              <Link to={DEALS_LINK.to} className={styles.deals}>
+                {DEALS_LINK.label}
               </Link>
-            ))}
-            <Link to="/store?sort=discount&in_stock=1" className={styles.deals}>
-              Deals
-            </Link>
+            </nav>
           </div>
-        </nav>
+        </div>
       </header>
+
+      <CategoryDrawer open={drawerOpen} onClose={closeDrawer} />
 
       <main className={styles.main}>
         <Outlet />

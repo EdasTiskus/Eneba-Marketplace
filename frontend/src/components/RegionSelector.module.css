@@ -89,3 +89,17 @@
     padding: var(--space-1);
   }
 }
+
+/* In the side drawer: open upwards from the bottom, label always visible. */
+.up .menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: auto;
+}
+
+@media (max-width: 760px) {
+  .up .label {
+    display: inline;
+  }
+}

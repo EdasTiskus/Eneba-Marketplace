@@ -11,13 +11,15 @@ const SHORT: Record<string, string> = { global: 'Global', europe: 'EU', 'north-a
 // disclosure element: the browser handles open/close, keyboard and screen
 // readers without JavaScript. The region decides the "works in your region"
 // check on product pages; currency is EUR everywhere (single-currency scope).
-export function RegionSelector() {
+// placement="up": used at the bottom of the side drawer, where the menu must
+// open upwards and the text label stays visible on phones too.
+export function RegionSelector({ placement = 'down' }: { placement?: 'down' | 'up' }) {
   const { region, setRegion } = useRegion();
   const filters = useFilters(); // region names come from the API, not hardcoded
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
   return (
-    <details className={styles.selector} ref={detailsRef}>
+    <details className={`${styles.selector} ${placement === 'up' ? styles.up : ''}`} ref={detailsRef}>
       <summary className={styles.summary} aria-label="Region and currency">
         <RegionFlag code={region} />
         <span className={styles.label}>

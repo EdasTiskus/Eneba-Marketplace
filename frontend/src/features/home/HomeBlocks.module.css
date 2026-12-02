@@ -214,38 +214,74 @@
   color: var(--color-bg);
 }
 
-.platforms {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: var(--space-2);
+/* ---- Platform carousel: arrows | one scrolling row | arrows ---- */
+.platformCarousel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
-.platformTile {
+.platformTrack {
+  flex: 1;
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none; /* the arrows replace the scrollbar */
+}
+
+.platformTrack::-webkit-scrollbar {
+  display: none;
+}
+
+/* Icon + name, no box. A soft highlight on hover / keyboard focus. */
+.platformItem {
+  flex: 0 0 auto;
+  min-width: 112px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
-  min-height: 104px;
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-2);
-  background: var(--color-overlay);
   color: var(--color-text);
   text-decoration: none;
-  text-align: center;
-  transition: background 0.15s;
+  scroll-snap-align: start;
+  transition: background 0.15s, color 0.15s;
 }
 
-.platformTile:hover {
-  background: var(--color-surface);
+.platformItem:hover,
+.platformItem:focus-visible {
+  background: var(--color-overlay);
+  color: var(--color-accent);
 }
 
 .platformName {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.platformCount {
-  color: var(--color-text-muted);
-  font-size: 12px;
+.arrow {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.arrow:hover:not(:disabled) {
+  background: var(--color-overlay);
+}
+
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 @media (max-width: 760px) {
@@ -253,16 +289,13 @@
     font-size: 22px;
   }
 
-  /* Swipeable tiles on phones, like the product rows. */
-  .platforms {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
+  /* Phones: swipe instead of arrows (too little room for both). */
+  .arrow {
+    display: none;
   }
 
-  .platformTile {
-    flex: 0 0 30%;
-    min-height: 92px;
-    scroll-snap-align: start;
+  .platformItem {
+    min-width: 92px;
+    padding: var(--space-2) var(--space-1);
   }
 }

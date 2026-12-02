@@ -129,6 +129,35 @@
   margin: 0 auto;
   padding: 0 var(--space-3);
   display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Hamburger "Categories" button: fixed at the left of the strip. */
+.menuButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border: none;
+  border-right: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  color: var(--color-accent);
+}
+
+/* Only the links scroll sideways (when they don't fit). */
+.categoryLinks {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   gap: var(--space-4);
   overflow-x: auto;
   scrollbar-width: none;
@@ -170,6 +199,29 @@
   font-size: 13px;
 }
 
+/* Tablets / narrow windows: logo, region, icons and account don't leave
+   enough room for the search in one row (it shrank to "Sea…" at ~780px).
+   So the search gets its own full-width row from 1024px down. */
+@media (max-width: 1024px) {
+  .headerInner {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  .searchSlot {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+
+  .logoSub {
+    display: none;
+  }
+}
+
 /* Phones: row 1 = logo + icons, row 2 = full-width search, row 3 = categories. */
 @media (max-width: 760px) {
   .headerInner {
@@ -193,8 +245,14 @@
   }
 
   .logoSub,
-  .accountText {
+  .accountText,
+  .headerRegion,          /* moved into the side drawer on phones */
+  .menuButton span {
     display: none;     /* icons only on phones */
+  }
+
+  .menuButton {
+    padding-right: var(--space-2);
   }
 
   .categoriesInner {
