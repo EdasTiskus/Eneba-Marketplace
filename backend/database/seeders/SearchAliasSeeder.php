@@ -23,6 +23,23 @@ class SearchAliasSeeder extends Seeder
         'Cyberpunk 2077' => 'cp2077',
         'The Witcher 3: Wild Hunt' => 'tw3',
         'Xbox Game Pass Ultimate 1 Month' => 'gamepass, xgpu',
+        'Xbox Game Pass Premium 3 Months' => 'gamepass',
+        'Resident Evil 4' => 're4, re 4, resident evil iv',
+        'God of War' => 'gow',
+        // "ö" is not [a-z0-9], so the title normalizes to "ragnar k"; the alias
+        // makes the way people actually type it an exact match.
+        'God of War Ragnarök' => 'god of war ragnarok, gow ragnarok',
+        "Marvel's Spider-Man Remastered" => 'spiderman',
+        'The Last of Us Part I' => 'tlou, last of us 1, the last of us part 1',
+        'The Elder Scrolls V: Skyrim Special Edition' => 'tes 5, elder scrolls 5, skyrim se',
+        "Assassin's Creed Valhalla" => 'ac valhalla',
+        'Persona 5 Royal' => 'p5r',
+        'Hades II' => 'hades 2',
+        'Dark Souls III' => 'dark souls 3, ds3',
+        'Dark Souls III: The Ringed City' => 'dark souls 3 ringed city, ds3 ringed city',
+        'Diablo IV: Vessel of Hatred' => 'diablo 4 vessel of hatred',
+        'Cities: Skylines II' => 'cities skylines 2',
+        'Monster Hunter World: Iceborne' => 'mhw iceborne',
     ];
 
     public function run(): void

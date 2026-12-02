@@ -17,7 +17,7 @@ use Illuminate\Database\Seeder;
  *  - Games: Steam's vertical library art (600x900), by Steam app id.
  *  - DLC, gift cards, Minecraft: product images from eneba.com. Steam has no
  *    library art for these DLCs (404), and gift cards/Minecraft aren't on Steam.
- *    Exception: the Erdtree DLC uses Steam's landscape capsule (see run()).
+ *    Newer DLC use Steam's landscape capsule instead (STEAM_WIDE_COVERS).
  *    eneba's URLs are signed by their image proxy, so they must stay exactly
  *    as copied (changing e.g. the size breaks the signature).
  *  - Banners: Steam's wide "library hero" art (1920x620) where it exists.
@@ -49,6 +49,44 @@ class ImageSeeder extends Seeder
         'Black Myth: Wukong' => 2358720,
         'EA Sports FC 25' => 2669320,
         'Palworld' => 1623730,
+        'Sekiro: Shadows Die Twice' => 814380,
+        'Dark Souls III' => 374320,
+        'Monster Hunter Wilds' => 2246340,
+        'Resident Evil 4' => 2050650,
+        'God of War' => 1593500,
+        'God of War Ragnarök' => 2322010,
+        "Ghost of Tsushima Director's Cut" => 2215430,
+        "Marvel's Spider-Man Remastered" => 1817070,
+        'The Last of Us Part I' => 1888930,
+        'Lies of P' => 1627720,
+        'Terraria' => 105600,
+        'Hades II' => 1145350,
+        'Sea of Thieves' => 1172620,
+        'It Takes Two' => 1426210,
+        'Far Cry 6' => 2369390,
+        "Assassin's Creed Valhalla" => 2208920,
+        'Cities: Skylines II' => 949230,
+        'The Elder Scrolls V: Skyrim Special Edition' => 489830,
+        'Fallout 4' => 377160,
+        'Persona 5 Royal' => 1687950,
+        'Starfield' => 1716740,
+        'Lies of P: Overture' => 2848330,   // the one DLC with portrait library art
+    ];
+
+    /**
+     * DLC with no portrait art on Steam (library_600x900 is 404): Steam's
+     * landscape capsule (capsule_616x353), which the frontend shows whole
+     * instead of cropping. Title => Steam app id.
+     */
+    private const STEAM_WIDE_COVERS = [
+        // Every portrait image of this one has a platform bar printed on it
+        // (eneba's PC box art: a "STEAM" bar that our 3:4 crop cut in half).
+        'Elden Ring: Shadow of the Erdtree' => 2778580,
+        'Monster Hunter World: Iceborne' => 1118010,
+        'Starfield: Shattered Space' => 2721670,
+        'Dark Souls III: The Ringed City' => 506971,
+        'Diablo IV: Vessel of Hatred' => 3043530,
+        'Fallout 4: Far Harbor' => 435881,
     ];
 
     /** Product title => eneba image path (after the host). */
@@ -61,6 +99,18 @@ class ImageSeeder extends Seeder
         'PlayStation Store Gift Card 20 EUR' => 'tKg-RV1hB9aZ6Mp8w3y-7oaDVmPewry1NWE50bstGes/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9p/blFKd05rMEctdGpj/UUxWUktWejAyRFZk/X25nNy1xMUpzbzh1/eGN2R2E4LmpwZWc',
         'Xbox Game Pass Ultimate 1 Month' => 'thMt-99ZY0VTDIVOJUGko0QA7BoiTzPKSdWd3U1AoGs/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9B/TWNUT19BUnZ3UW5G/c0I4U19XLTZHbkd6/d0ZpeGtNNXJCcEky/XzVqU2M4LmpwZw',
         'Nintendo eShop Gift Card 25 EUR' => '1atODYfkNs6JgKx6FQDN0NPf9PRZz1omI2Mu9ek_imI/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9B/QVJObWh5U3AyazRQ/MlQ4dS02amMzdllG/Mzd4NFl3ZHpDQVJC/cTFLMWxZLmpwZWc',
+        'Steam Wallet Gift Card 10 EUR' => 'ZPpRvRbcYnuRgn9LSBQV0OwiBD_zvGF4hs6VrJkTK-A/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9X/MEZ6VGM2eFRsc0kt/dnpEbEhXRXplY2I2/dXlFWl9WOVpsWkMt/UlpmUXI4LmpwZWc',
+        'Steam Wallet Gift Card 100 EUR' => '6EfXV9p6vIjWUc993dKOAnNXbxAJOZ332ReONOFscBA/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy90/OVBXN1dSaFJjcnJi/ZmtMTURKVy00TDl2/UFZCamFyZmZTTE9R/dUtmMmc4LmpwZWc',
+        'PlayStation Store Gift Card 50 EUR' => 'gHwXg6vWoj_Ja0lAZ7RtUcTZ0dnulblUbCRXm4mZFv8/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9R/dFRKQUs4NlZUQTJC/SkVscVNLMmpfQ05J/Ni1WSjZONVpwdDVJ/TUFkMTJ3LmpwZWc',
+        'PlayStation Store Gift Card 10 GBP' => 'OEfQACxXhlMwLYs3hG1tPr6pt-X4kSgy9X5ZwB2w1ZU/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy94/UGIwR3pMWktxOUJN/VUVDeDV3d2E3RnJX/X3hBczB1LWpEazlv/c3RrVW9zLmpwZWc',
+        'Xbox Gift Card 15 EUR' => 'Kuou3IsxuE1oxl3eXw7mCVcUQJiNQw9TPxZzo3MuSVU/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9Q/em5wd3JONXRWcHNa/TkFwSGc0T3hyVURr/RnFXNUdSZ25zNzVN/cnlJbkFrLmpwZWc',
+        'Xbox Gift Card 25 USD' => '6swhTMaw4XRzeEb7CG3h7fE0TTpdRIGv5XaAJs-zfZg/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9D/YVYtTS1xTEtnRHcw/MG1Gc0hqckgycW54/RDhVeXVZcVJmamlf/d1lzRzZBLmpwZWc',
+        'Nintendo eShop Gift Card 15 EUR' => '82v5DY4-awgATBAjt3Gj6yYGFgoOm9oUYqjGrAHR7Kg/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy84/RFlQOHEwZGUzVUdo/cnlxVUx2alpEdUVt/Z1BIMTJDdnNZb2Nq/ZG5Za1RzLmpwZWc',
+        'Nintendo eShop Gift Card 50 EUR' => 'ehvpbqlqmkqx5-LUYiL34EVGxmR1uxnZkjDoqZGtOlA/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9U/U2ZCRjJ4LW5ockRM/WXVrMWR5VUV2X2Rm/YjR5R05PblFSWW1f/dHpUeEhZLmpwZWc',
+        'Xbox Game Pass Premium 3 Months' => '5RfGYSTgCQT4ubcLvzGkQK_l6VFsc622WQr-9oyFnJk/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy96/VWprZUx0b09wYmFB/XzFnek5sM1JleEg5/ZWxCc3dicVpwazd3/WXdBWjN3LnBuZw',
+        'PlayStation Plus Essential 3 Months' => 'gs51e7Ds0Rw81K3531bOXp3QwYpmxCMNnFwzk0g0oD0/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9R/anBWQ0IycDRxVVZp/cVdTY3AyQXVacDNB/TWZWanZIRzZCUkd3/NUZnUEFNLnBuZw',
+        'Battle.net Gift Card 20 EUR' => 'rLYwnPibiPjZZcrT-oo7WyZWSMISuibeydPZ2r3qPJY/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9E/bHREdGg2YnZoUmFx/c3ZKM1BsVEFlREpm/VXRCMGhEV2dMUkdq/aTJnSjhvLmpwZWc',
+        'EA Play 1 Month' => 'so2gF0HzkypxwUM39TpxTKt-Kgf4JtW05An7cydsLEE/rs:fit:600/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9y/NTBnWUFHQ3FaZTdn/cUxaSzZBQUVPdzRy/THRBVG1XbEZ1QWhk/MjVUTVg4LmpwZWc',
     ];
 
     public function run(): void
@@ -72,11 +122,9 @@ class ImageSeeder extends Seeder
         foreach (self::ENEBA_COVERS as $title => $path) {
             $covers[$title] = self::ENEBA.$path;
         }
-        // Every portrait image of this DLC has a platform bar printed on it
-        // (eneba's PC box art: a "STEAM" bar that our 3:4 crop cut in half;
-        // the others say PS5/Xbox). Steam's own landscape capsule is clean;
-        // the frontend shows landscape art whole instead of cropping it.
-        $covers['Elden Ring: Shadow of the Erdtree'] = self::STEAM.'2778580/capsule_616x353.jpg';
+        foreach (self::STEAM_WIDE_COVERS as $title => $appId) {
+            $covers[$title] = self::STEAM."{$appId}/capsule_616x353.jpg";
+        }
 
         $products = 0;
         foreach ($covers as $title => $url) {

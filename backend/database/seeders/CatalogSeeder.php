@@ -17,13 +17,14 @@ use Random\Engine\Mt19937;
 use Random\Randomizer;
 use RuntimeException;
 
-// Demo catalog: platforms, regions, sellers, ~30 products, their offers and keys.
+// Demo catalog: platforms, regions, sellers, ~70 products, their offers and keys.
 //
 // Deterministic: every product gets its own random generator seeded from its
 // slug, so the same list always produces exactly the same offers and key codes,
 // and ADDING a product never changes the data of the others.
 //
-// Safe to run repeatedly: does nothing if products already exist.
+// Safe to run repeatedly: only creates products that don't exist yet, and
+// never modifies existing ones (orders keep pointing at the same rows).
 // Fresh local reset: php artisan migrate:fresh --seed
 class CatalogSeeder extends Seeder
 {
@@ -89,10 +90,40 @@ class CatalogSeeder extends Seeder
         ['title' => 'EA Sports FC 25', 'platform' => 'ea-app', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 6999, 'release_date' => '2024-09-27'],
         ['title' => 'Minecraft', 'platform' => 'xbox', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 2999, 'release_date' => '2011-11-18'],
         ['title' => 'Palworld', 'platform' => 'steam', 'region' => 'europe', 'type' => 'game', 'list_price_cents' => 2899, 'release_date' => '2024-01-19'],
+        // Added on day 3 (catalog grown to ~70). New rows go anywhere in the
+        // list: the seeder only creates products whose slug doesn't exist yet.
+        ['title' => 'Sekiro: Shadows Die Twice', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 5999, 'release_date' => '2019-03-22'],
+        ['title' => 'Dark Souls III', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 5999, 'release_date' => '2016-04-12'],
+        ['title' => 'Monster Hunter Wilds', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 6999, 'release_date' => '2025-02-28'],
+        ['title' => 'Resident Evil 4', 'platform' => 'steam', 'region' => 'north-america', 'type' => 'game', 'list_price_cents' => 3999, 'release_date' => '2023-03-24'],
+        ['title' => 'God of War', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 4999, 'release_date' => '2022-01-14'],
+        ['title' => 'God of War Ragnarök', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 5999, 'release_date' => '2024-09-19'],
+        ['title' => "Ghost of Tsushima Director's Cut", 'platform' => 'steam', 'region' => 'europe', 'type' => 'game', 'list_price_cents' => 5999, 'release_date' => '2024-05-16'],
+        ['title' => "Marvel's Spider-Man Remastered", 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 5999, 'release_date' => '2022-08-12'],
+        ['title' => 'The Last of Us Part I', 'platform' => 'steam', 'region' => 'europe', 'type' => 'game', 'list_price_cents' => 5999, 'release_date' => '2023-03-28'],
+        ['title' => 'Lies of P', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 5999, 'release_date' => '2023-09-19'],
+        ['title' => 'Terraria', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 999, 'release_date' => '2011-05-16'],
+        ['title' => 'Hades II', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 2999, 'release_date' => '2025-09-25'],
+        ['title' => 'Sea of Thieves', 'platform' => 'xbox', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 3999, 'release_date' => '2018-03-20'],
+        ['title' => 'It Takes Two', 'platform' => 'ea-app', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 3999, 'release_date' => '2021-03-26'],
+        ['title' => 'Far Cry 6', 'platform' => 'ubisoft-connect', 'region' => 'europe', 'type' => 'game', 'list_price_cents' => 5999, 'release_date' => '2021-10-07'],
+        ['title' => "Assassin's Creed Valhalla", 'platform' => 'ubisoft-connect', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 5999, 'release_date' => '2020-11-10'],
+        ['title' => 'Cities: Skylines II', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 4999, 'release_date' => '2023-10-24'],
+        ['title' => 'The Elder Scrolls V: Skyrim Special Edition', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 3999, 'release_date' => '2016-10-28'],
+        ['title' => 'Fallout 4', 'platform' => 'steam', 'region' => 'united-kingdom', 'type' => 'game', 'list_price_cents' => 1999, 'release_date' => '2015-11-10'],
+        ['title' => 'Persona 5 Royal', 'platform' => 'steam', 'region' => 'global', 'type' => 'game', 'list_price_cents' => 5999, 'release_date' => '2022-10-21'],
+        ['title' => 'Starfield', 'platform' => 'xbox', 'region' => 'europe', 'type' => 'game', 'list_price_cents' => 6999, 'release_date' => '2023-09-06'],
+        ['title' => 'Hogwarts Legacy', 'platform' => 'playstation', 'region' => 'europe', 'type' => 'game', 'list_price_cents' => 6999, 'release_date' => '2023-02-10'],
         // DLC
         ['title' => 'Elden Ring: Shadow of the Erdtree', 'platform' => 'steam', 'region' => 'global', 'type' => 'dlc', 'list_price_cents' => 3999, 'release_date' => '2024-06-21'],
         ['title' => 'Cyberpunk 2077: Phantom Liberty', 'platform' => 'steam', 'region' => 'global', 'type' => 'dlc', 'list_price_cents' => 2999, 'release_date' => '2023-09-26'],
         ['title' => 'The Witcher 3: Wild Hunt - Blood and Wine', 'platform' => 'steam', 'region' => 'global', 'type' => 'dlc', 'list_price_cents' => 1999, 'release_date' => '2016-05-31'],
+        ['title' => 'Monster Hunter World: Iceborne', 'platform' => 'steam', 'region' => 'global', 'type' => 'dlc', 'list_price_cents' => 3999, 'release_date' => '2020-01-09'],
+        ['title' => 'Starfield: Shattered Space', 'platform' => 'steam', 'region' => 'global', 'type' => 'dlc', 'list_price_cents' => 2999, 'release_date' => '2024-09-30'],
+        ['title' => 'Dark Souls III: The Ringed City', 'platform' => 'steam', 'region' => 'global', 'type' => 'dlc', 'list_price_cents' => 1499, 'release_date' => '2017-03-28'],
+        ['title' => 'Diablo IV: Vessel of Hatred', 'platform' => 'battle-net', 'region' => 'global', 'type' => 'dlc', 'list_price_cents' => 3999, 'release_date' => '2024-10-08'],
+        ['title' => 'Lies of P: Overture', 'platform' => 'steam', 'region' => 'global', 'type' => 'dlc', 'list_price_cents' => 2999, 'release_date' => '2025-06-05'],
+        ['title' => 'Fallout 4: Far Harbor', 'platform' => 'steam', 'region' => 'global', 'type' => 'dlc', 'list_price_cents' => 2499, 'release_date' => '2016-05-19'],
 
         // Gift cards (list price = face value)
         ['title' => 'Steam Wallet Gift Card 20 EUR', 'platform' => 'steam', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 2000],
@@ -100,6 +131,19 @@ class CatalogSeeder extends Seeder
         ['title' => 'PlayStation Store Gift Card 20 EUR', 'platform' => 'playstation', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 2000],
         ['title' => 'Xbox Game Pass Ultimate 1 Month', 'platform' => 'xbox', 'region' => 'global', 'type' => 'gift_card', 'list_price_cents' => 1799],
         ['title' => 'Nintendo eShop Gift Card 25 EUR', 'platform' => 'nintendo', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 2500],
+        ['title' => 'Steam Wallet Gift Card 10 EUR', 'platform' => 'steam', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 1000],
+        ['title' => 'Steam Wallet Gift Card 100 EUR', 'platform' => 'steam', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 10000],
+        ['title' => 'PlayStation Store Gift Card 50 EUR', 'platform' => 'playstation', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 5000],
+        // Foreign-currency cards: list price = face value converted to EUR (prices are always EUR cents).
+        ['title' => 'PlayStation Store Gift Card 10 GBP', 'platform' => 'playstation', 'region' => 'united-kingdom', 'type' => 'gift_card', 'list_price_cents' => 1199],
+        ['title' => 'Xbox Gift Card 15 EUR', 'platform' => 'xbox', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 1500],
+        ['title' => 'Xbox Gift Card 25 USD', 'platform' => 'xbox', 'region' => 'north-america', 'type' => 'gift_card', 'list_price_cents' => 2299],
+        ['title' => 'Nintendo eShop Gift Card 15 EUR', 'platform' => 'nintendo', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 1500],
+        ['title' => 'Nintendo eShop Gift Card 50 EUR', 'platform' => 'nintendo', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 5000],
+        ['title' => 'Xbox Game Pass Premium 3 Months', 'platform' => 'xbox', 'region' => 'global', 'type' => 'gift_card', 'list_price_cents' => 3999],
+        ['title' => 'PlayStation Plus Essential 3 Months', 'platform' => 'playstation', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 2499],
+        ['title' => 'Battle.net Gift Card 20 EUR', 'platform' => 'battle-net', 'region' => 'europe', 'type' => 'gift_card', 'list_price_cents' => 2000],
+        ['title' => 'EA Play 1 Month', 'platform' => 'xbox', 'region' => 'global', 'type' => 'gift_card', 'list_price_cents' => 599],
     ];
 
     // Characters for demo key codes (no 0/O or 1/I to avoid confusion).
@@ -107,21 +151,26 @@ class CatalogSeeder extends Seeder
 
     public function run(): void
     {
-        if (Product::query()->exists()) {
-            $this->command?->info('Catalog already seeded, skipping. (Use migrate:fresh --seed to reset.)');
-
-            return;
-        }
-
-        // One transaction: either the whole catalog is created, or nothing is.
+        // One transaction: either all missing products are created, or none.
         DB::transaction(function () {
             $platformIds = $this->seedLookup(Platform::class, self::PLATFORMS, 'slug');
             $regionIds = $this->seedLookup(Region::class, self::REGIONS, 'code');
             $sellerIds = $this->seedSellers();
 
+            // Only products that don't exist yet (matched by slug) are created.
+            // Existing products, their offers and keys are never modified, so
+            // orders that point at them stay valid. That's how production gets
+            // new catalog rows on the next deploy (SEED_DEMO_DATA=true).
+            $existing = Product::query()->pluck('slug')->flip();
+            $created = $offers = 0;
+
             $keyRows = [];
             foreach (self::PRODUCTS as $row) {
+                if ($existing->has($this->slugFor($row))) {
+                    continue;
+                }
                 $product = $this->createProduct($row, $platformIds, $regionIds);
+                $created++;
 
                 // Per-product generator: same slug -> same "random" offers and keys.
                 $rng = new Randomizer(new Mt19937(crc32($product->slug)));
@@ -132,6 +181,7 @@ class CatalogSeeder extends Seeder
                         'seller_id' => $sellerId,
                         'price_cents' => $this->offerPrice($rng, $product),
                     ]);
+                    $offers++;
 
                     foreach ($this->keyCodes($rng) as $code) {
                         $keyRows[] = $this->keyRow($offer->id, $code);
@@ -146,18 +196,28 @@ class CatalogSeeder extends Seeder
             }
 
             $this->command?->info(sprintf(
-                'Seeded %d products, %d offers, %d keys.',
-                Product::count(), Offer::count(), count($keyRows),
+                'Catalog: %d new products (%d offers, %d keys), %d already existed.',
+                $created, $offers, count($keyRows), $existing->count(),
             ));
         });
     }
 
-    /** @return array<string, int> slug/code => id */
+    private function slugFor(array $row): string
+    {
+        return Str::slug("{$row['title']} {$row['platform']} {$row['region']}");
+    }
+
+    /**
+     * Finds or creates each platform/region (like the products: never changes
+     * existing rows). firstOrCreate = SELECT, and INSERT only if not found.
+     *
+     * @return array<string, int> slug/code => id
+     */
     private function seedLookup(string $modelClass, array $items, string $keyColumn): array
     {
         $ids = [];
         foreach ($items as $key => $name) {
-            $ids[$key] = $modelClass::create([$keyColumn => $key, 'name' => $name])->id;
+            $ids[$key] = $modelClass::firstOrCreate([$keyColumn => $key], ['name' => $name])->id;
         }
 
         return $ids;
@@ -167,9 +227,10 @@ class CatalogSeeder extends Seeder
     private function seedSellers(): array
     {
         return array_map(
-            fn (array $s) => Seller::create([
-                'slug' => $s[0], 'name' => $s[1], 'rating' => $s[2], 'completed_sales' => $s[3],
-            ])->id,
+            fn (array $s) => Seller::firstOrCreate(
+                ['slug' => $s[0]],
+                ['name' => $s[1], 'rating' => $s[2], 'completed_sales' => $s[3]],
+            )->id,
             self::SELLERS,
         );
     }
@@ -189,10 +250,10 @@ class CatalogSeeder extends Seeder
         $regionName = self::REGIONS[$row['region']];
 
         return Product::create([
-            'slug' => Str::slug("{$row['title']} {$row['platform']} {$row['region']}"),
+            'slug' => $this->slugFor($row),
             'title' => $row['title'],
             'description' => $row['description'] ?? $this->defaultDescription($row['title'], $type, $platformName, $regionName),
-            'cover_image_url' => null,   // frontend draws a placeholder (real covers maybe on day 3)
+            'cover_image_url' => null,   // set by ImageSeeder (runs after this one)
             'platform_id' => $platformIds[$row['platform']],
             'region_id' => $regionIds[$row['region']],
             'type' => $type,

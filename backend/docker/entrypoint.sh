@@ -15,9 +15,13 @@ php artisan route:cache
 php artisan migrate --force
 
 # Optional demo data. Only when SEED_DEMO_DATA=true is set on Render.
-# The seeder skips itself if products already exist, so restarts are safe.
+# The seeders only ADD what's missing (new products, images, aliases), so
+# restarts are safe and existing orders are never touched.
+# demo:restock tops up keys that reviewers' test purchases used up; the free
+# instance restarts after every idle period, so this runs regularly.
 if [ "${SEED_DEMO_DATA:-false}" = "true" ]; then
     php artisan db:seed --force
+    php artisan demo:restock
 fi
 
 # Hand over to Apache in the foreground (keeps the container alive).
