@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type MouseEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../features/auth/useAuth';
 import { loginUrlFor } from '../features/auth/safeRedirect';
 import { useCart } from '../features/cart/useCart';
-import { CATEGORIES, DEALS_LINK } from '../features/nav/categories';
+import { HIGHLIGHTS } from '../features/nav/categories';
 import { useWishlist } from '../features/wishlist/useWishlist';
 import { CategoryDrawer } from './CategoryDrawer';
 import { CartIcon, HeartIcon, LogoutIcon, MenuIcon, UserIcon } from './Icons';
@@ -21,13 +21,19 @@ export function Layout() {
   const navigate = useNavigate();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  // Two buttons open the drawer (the bar's "Categories" on wide screens, the
+  // header's ☰ on phones). Remember which one, to give focus back to it.
+  const openerRef = useRef<HTMLElement | null>(null);
+  const openDrawer = (event: MouseEvent<HTMLButtonElement>) => {
+    openerRef.current = event.currentTarget;
+    setDrawerOpen(true);
+  };
   // useCallback keeps the SAME function between renders. The drawer's effect
   // depends on it; a new function each render would re-run that effect and
   // keep pulling focus back to the close button.
   const closeDrawer = useCallback(() => {
     setDrawerOpen(false);
-    menuButtonRef.current?.focus(); // give focus back to where it came from
+    openerRef.current?.focus();
   }, []);
 
   // Don't bounce back to /login or /register after signing in from there.
@@ -38,6 +44,19 @@ export function Layout() {
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
+          {/* Phones only: the menu button sits in the header row, because
+              the category bar below is hidden on narrow screens. */}
+          <button
+            type="button"
+            className={styles.compactMenuButton}
+            aria-label="Categories"
+            aria-expanded={drawerOpen}
+            aria-haspopup="dialog"
+            onClick={openDrawer}
+          >
+            <MenuIcon />
+          </button>
+
           <Link to="/" className={styles.logo}>
             eneba<span className={styles.logoDot}>.</span>
             <span className={styles.logoSub}>marketplace</span>
@@ -107,34 +126,31 @@ export function Layout() {
           </div>
         </div>
 
+        {/* Wide screens: "Categories" opens the drawer (the full category
+            list lives only there) + a few highlighted store views that are
+            not categories. Hidden completely on narrow screens. */}
         <div className={styles.categories}>
           <div className={styles.categoriesInner}>
             <button
-              ref={menuButtonRef}
               type="button"
               className={styles.menuButton}
-              // Explicit name: on phones the visible text is display:none, which
-              // also hides it from screen readers (the button had no name there).
-              aria-label="Categories"
               aria-expanded={drawerOpen}
               aria-haspopup="dialog"
-              onClick={() => setDrawerOpen(true)}
+              onClick={openDrawer}
             >
               <MenuIcon />
               <span>Categories</span>
             </button>
-            <nav className={styles.categoryLinks} aria-label="Categories">
-              <NavLink to="/store" end className={({ isActive }) => (isActive && !location.search ? styles.active : undefined)}>
-                Store
-              </NavLink>
-              {CATEGORIES.map((c) => (
-                <Link key={c.label} to={c.to} className={here === c.to ? styles.active : undefined}>
-                  {c.label}
+            <nav className={styles.categoryLinks} aria-label="Highlights">
+              {HIGHLIGHTS.map((h) => (
+                <Link
+                  key={h.label}
+                  to={h.to}
+                  className={[h.accent ? styles.deals : '', here === h.to ? styles.active : ''].join(' ')}
+                >
+                  {h.label}
                 </Link>
               ))}
-              <Link to={DEALS_LINK.to} className={styles.deals}>
-                {DEALS_LINK.label}
-              </Link>
             </nav>
           </div>
         </div>

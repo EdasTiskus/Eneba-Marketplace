@@ -1,33 +1,29 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useBlockData, type HomeSection } from '../../api/home';
-import {
-  BallIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ConsoleTowerIcon,
-  GamepadIcon,
-  HandheldIcon,
-  SpiralIcon,
-  SteamCloudIcon,
-  SwordsIcon,
-  TagIcon,
-} from '../../components/Icons';
+import { ChevronLeftIcon, ChevronRightIcon } from '../../components/Icons';
 import styles from './HomeBlocks.module.css';
 
 type PlatformShortcut = { slug: string; name: string; count: number };
 
-// One distinct icon per platform (own drawings, not the trademarked logos).
-// A platform the frontend doesn't know yet still gets a tile with TagIcon.
-const ICONS: Record<string, ComponentType<{ size?: number }>> = {
-  steam: SteamCloudIcon,
-  playstation: GamepadIcon,
-  xbox: ConsoleTowerIcon,
-  nintendo: HandheldIcon,
-  'battle-net': SwordsIcon,
-  'ea-app': BallIcon,
-  'ubisoft-connect': SpiralIcon,
+// Clean letter badges instead of icons: recognisable platform logos are
+// trademarks, and our own drawn "hint" icons were confusing (a football for
+// EA). Known platforms get their usual abbreviation...
+const BADGE: Record<string, string> = {
+  steam: 'S',
+  playstation: 'PS',
+  xbox: 'XB',
+  nintendo: 'N',
+  'battle-net': 'B',
+  'ea-app': 'EA',
+  'ubisoft-connect': 'U',
 };
+
+// ...and anything new from the API gets its initials ("Epic Games" -> "EG").
+function initials(name: string): string {
+  const words = name.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '?').slice(0, 2)).toUpperCase();
+}
 
 // Platform shortcuts as a one-row carousel with arrows, like Eneba.
 // Content from GET /api/home/platforms (PlatformShortcutsService).
@@ -75,20 +71,19 @@ export function PlatformsBlock({ section }: { section: HomeSection }) {
       <div className={styles.platformTrack} ref={trackRef}>
         {platforms.isPending
           ? Array.from({ length: 7 }, (_, i) => <div key={i} className={`${styles.platformItem} ${styles.skeleton}`} />)
-          : platforms.data.map((p) => {
-              const Icon = ICONS[p.slug] ?? TagIcon;
-              return (
-                <Link
-                  key={p.slug}
-                  to={`/store?platform=${encodeURIComponent(p.slug)}`}
-                  className={styles.platformItem}
-                  aria-label={`${p.name}: ${p.count} ${p.count === 1 ? 'product' : 'products'}`}
-                >
-                  <Icon size={32} />
-                  <span className={styles.platformName}>{p.name}</span>
-                </Link>
-              );
-            })}
+          : platforms.data.map((p) => (
+              <Link
+                key={p.slug}
+                to={`/store?platform=${encodeURIComponent(p.slug)}`}
+                className={styles.platformItem}
+                aria-label={`${p.name}: ${p.count} ${p.count === 1 ? 'product' : 'products'}`}
+              >
+                <span className={styles.badge} aria-hidden="true">
+                  {BADGE[p.slug] ?? initials(p.name)}
+                </span>
+                <span className={styles.platformName}>{p.name}</span>
+              </Link>
+            ))}
       </div>
 
       {showArrows && (

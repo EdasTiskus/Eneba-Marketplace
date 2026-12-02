@@ -1,6 +1,11 @@
-// Category shortcuts: plain links into the (fully API-driven) store with
-// filters. Shared by the header row and the side drawer so they can't drift.
+// Navigation links, defined once.
+//
+// CATEGORIES: the full category list. Lives in the side drawer (the main
+// navigation, like eneba.com's hamburger menu).
+// HIGHLIGHTS: a few promoted views of the store for the top bar. They are
+// sort/price views, not categories, so they never repeat what the drawer has.
 export const CATEGORIES = [
+  { label: 'Store', to: '/store' },
   { label: 'All games', to: '/store?type=game' },
   { label: 'Steam', to: '/store?platform=steam' },
   { label: 'PlayStation', to: '/store?platform=playstation' },
@@ -10,4 +15,10 @@ export const CATEGORIES = [
   { label: 'DLC', to: '/store?type=dlc' },
 ] as const;
 
-export const DEALS_LINK = { label: 'Deals', to: '/store?sort=discount&in_stock=1' } as const;
+export const HIGHLIGHTS = [
+  { label: 'Deals', to: '/store?sort=discount&in_stock=1', accent: true },
+  { label: 'New releases', to: '/store?type=game&sort=newest', accent: false },
+  // €15, not €10: the demo catalog has only one product under €10, and a
+  // highlight that leads to a near-empty page looks broken.
+  { label: 'Under €15', to: '/store?price_max=1500&in_stock=1&sort=price_asc', accent: false },
+] as const;

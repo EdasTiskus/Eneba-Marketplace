@@ -261,6 +261,27 @@
   white-space: nowrap;
 }
 
+/* Letter badge: initials in a square with a thin border. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.platformItem:hover .badge,
+.platformItem:focus-visible .badge {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
 .arrow {
   flex: 0 0 auto;
   display: inline-flex;

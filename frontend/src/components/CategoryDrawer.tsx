@@ -1,7 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../features/auth/useAuth';
-import { CATEGORIES, DEALS_LINK } from '../features/nav/categories';
+import { CATEGORIES, HIGHLIGHTS } from '../features/nav/categories';
 import { XIcon } from './Icons';
 import { RegionSelector } from './RegionSelector';
 import styles from './CategoryDrawer.module.css';
@@ -81,18 +81,23 @@ export function CategoryDrawer({ open, onClose }: Props) {
           </button>
         </div>
 
-        <nav className={styles.links}>
-          <Link to="/store" onClick={onClose}>
-            Store
-          </Link>
+        {/* The main navigation: every category lives here, and only here. */}
+        <nav className={styles.links} aria-label="All categories">
           {CATEGORIES.map((c) => (
             <Link key={c.label} to={c.to} onClick={onClose}>
               {c.label}
             </Link>
           ))}
-          <Link to={DEALS_LINK.to} onClick={onClose} className={styles.deals}>
-            {DEALS_LINK.label}
-          </Link>
+        </nav>
+
+        {/* The top bar's highlights. Shown here ONLY on narrow screens, where
+            that bar is hidden, so no link ever appears twice. */}
+        <nav className={`${styles.links} ${styles.secondary} ${styles.narrowOnly}`} aria-label="Featured store views">
+          {HIGHLIGHTS.map((h) => (
+            <Link key={h.label} to={h.to} onClick={onClose} className={h.accent ? styles.accent : undefined}>
+              {h.label}
+            </Link>
+          ))}
         </nav>
 
         <nav className={`${styles.links} ${styles.secondary}`} aria-label="Account">

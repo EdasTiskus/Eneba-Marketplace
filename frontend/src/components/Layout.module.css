@@ -149,6 +149,19 @@
   cursor: pointer;
 }
 
+/* Header-row menu button: hidden except on phones (see media query). */
+.compactMenuButton {
+  display: none;
+  align-items: center;
+  padding: var(--space-1);
+  margin-left: calc(var(--space-1) * -1);
+  border: none;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.compactMenuButton:hover,
 .menuButton:hover {
   color: var(--color-accent);
 }
@@ -179,7 +192,6 @@
 }
 
 .categoriesInner .deals {
-  margin-left: auto;
   color: var(--color-accent);
 }
 
@@ -216,18 +228,19 @@
   .actions {
     margin-left: auto;
   }
-
-  .logoSub {
-    display: none;
-  }
 }
 
-/* Phones: row 1 = logo + icons, row 2 = full-width search, row 3 = categories. */
+/* Phones, like eneba.com: row 1 = ☰ + wordmark + icons, row 2 = search.
+   No category bar: everything is in the side drawer. */
 @media (max-width: 760px) {
   .headerInner {
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-2);
     padding: var(--space-2) var(--space-3);
+  }
+
+  .compactMenuButton {
+    display: inline-flex;
   }
 
   .searchSlot {
@@ -239,33 +252,23 @@
     font-size: 22px;
   }
 
+  .logoSub {
+    margin-left: var(--space-1);
+    font-size: 9px;    /* the wordmark stays, just smaller */
+  }
+
   .actions {
     margin-left: auto;
     gap: 0;
   }
 
-  .logoSub,
   .accountText,
-  .headerRegion,          /* moved into the side drawer on phones */
-  .menuButton span {
+  .headerRegion {      /* region moved into the side drawer on phones */
     display: none;     /* icons only on phones */
   }
 
-  .menuButton {
-    padding-right: var(--space-2);
-  }
-
-  .categoriesInner {
-    gap: var(--space-3);
-  }
-
-  .categoriesInner a {
-    padding: var(--space-2) 0;
-    font-size: 14px;
-  }
-
-  .categoriesInner .deals {
-    margin-left: 0;
+  .categories {
+    display: none;     /* the whole bar: the ☰ in the header replaces it */
   }
 
   .main {
