@@ -43,6 +43,7 @@ Route::get('/products/{slug}', [ProductController::class, 'show']);
 Route::prefix('home')->group(function () {
     Route::get('/', [HomeController::class, 'layout']);
     Route::get('/banners', [HomeController::class, 'banners']);
+    Route::get('/platforms', [HomeController::class, 'platforms']);
     Route::get('/best-sellers', [HomeController::class, 'bestSellers']);
     Route::get('/deals', [HomeController::class, 'deals']);
 });

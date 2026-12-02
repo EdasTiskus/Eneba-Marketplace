@@ -124,6 +124,31 @@ class HomeTest extends TestCase
         Cache::flush();
     }
 
+    public function test_platform_shortcuts_list_platforms_with_products_most_first(): void
+    {
+        $this->offerWithKeys(price: 1000, keys: 1, title: 'A');   // all on steam (helper default)
+        $this->offerWithKeys(price: 1000, keys: 1, title: 'B');
+        \App\Models\Platform::create(['slug' => 'empty-platform', 'name' => 'Nobody']);
+
+        $this->getJson('/api/home/platforms')
+            ->assertOk()
+            ->assertJsonPath('data', [['slug' => 'steam', 'name' => 'Steam', 'count' => 2]]);   // empty one hidden
+    }
+
+    public function test_seeder_adds_new_block_types_to_an_existing_layout_without_touching_it(): void
+    {
+        // An "old" production layout: no platforms block, and an edited title.
+        HomeSection::create(['type' => 'banner', 'title' => 'Edited in the DB', 'position' => 10]);
+        HomeSection::create(['type' => 'deals', 'title' => 'Hot deals', 'position' => 20]);
+
+        $this->seed(\Database\Seeders\HomeSeeder::class);
+        $this->seed(\Database\Seeders\HomeSeeder::class);   // idempotent
+
+        $this->assertSame(4, HomeSection::count());
+        $this->assertSame('Edited in the DB', HomeSection::where('type', 'banner')->value('title'));
+        $this->getJson('/api/home')->assertJsonPath('data.*.type', ['banner', 'platforms', 'deals', 'best_sellers']);
+    }
+
     public function test_block_parameters_are_bounded(): void
     {
         $this->getJson('/api/home/deals?limit=500')->assertUnprocessable();

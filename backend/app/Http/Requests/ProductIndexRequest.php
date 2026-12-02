@@ -23,7 +23,7 @@ class ProductIndexRequest extends FormRequest
     /** Turn "steam,xbox" into ['steam', 'xbox'] before validating. */
     protected function prepareForValidation(): void
     {
-        foreach (['platform', 'region', 'type'] as $key) {
+        foreach (['platform', 'region', 'type', 'slugs'] as $key) {
             if (is_string($this->input($key))) {
                 $this->merge([$key => array_values(array_filter(array_map('trim', explode(',', $this->input($key)))))]);
             }
@@ -34,6 +34,9 @@ class ProductIndexRequest extends FormRequest
     {
         return [
             'q' => ['sometimes', 'nullable', 'string', 'max:100'],   // search term (typo-tolerant)
+            // Specific products by slug (the wishlist page): one request instead of one per product.
+            'slugs' => ['sometimes', 'array', 'max:50'],
+            'slugs.*' => ['string', 'max:200'],
             'platform' => ['sometimes', 'array'],
             'platform.*' => ['string', 'exists:platforms,slug'],
             'region' => ['sometimes', 'array'],

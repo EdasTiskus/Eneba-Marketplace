@@ -52,6 +52,9 @@ class ProductCatalog
 
         $searching = $this->applySearch($query, (string) ($filters['q'] ?? ''));
 
+        if (! empty($filters['slugs'])) {
+            $query->whereIn('slug', $filters['slugs']);
+        }
         if (! empty($filters['platform'])) {
             $query->whereIn('platform_id', Platform::query()->whereIn('slug', $filters['platform'])->select('id'));
         }

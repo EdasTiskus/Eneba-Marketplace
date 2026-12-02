@@ -98,6 +98,23 @@ class CatalogApiTest extends TestCase
         $this->assertSame(['Steam Europe Game', 'Steam Global Game', 'Xbox Global Game'], $titles('type=game&price_max=2000'));
     }
 
+    public function test_products_can_be_requested_by_slug_for_the_wishlist(): void
+    {
+        $a = $this->product('Wished A');
+        $b = $this->product('Wished B');
+        $this->offer($a, 1000, keys: 1);
+        $this->offer($b, 1000, keys: 0);   // out of stock: still returned, shown as such
+        $this->offer($this->product('Not wished'), 1000, keys: 1);
+
+        $this->getJson("/api/products?sort=title&slugs={$a->slug},{$b->slug},does-not-exist")
+            ->assertOk()
+            ->assertJsonPath('data.*.title', ['Wished A', 'Wished B'])
+            ->assertJsonPath('data.1.in_stock', false);
+
+        $tooMany = implode(',', array_map(fn ($i) => "slug-{$i}", range(1, 51)));
+        $this->getJson("/api/products?slugs={$tooMany}")->assertUnprocessable()->assertJsonValidationErrors('slugs');
+    }
+
     public function test_pagination_metadata(): void
     {
         foreach (range(1, 5) as $i) {

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['type', 'title', 'position', 'is_active', 'config'])]
 class HomeSection extends Model
 {
-    public const TYPES = ['banner', 'best_sellers', 'deals'];
+    public const TYPES = ['banner', 'platforms', 'best_sellers', 'deals'];
 
     protected function casts(): array
     {

@@ -14,6 +14,7 @@ class HomeLayoutService
     /** block type => the endpoint that serves its content */
     private const SOURCES = [
         'banner' => '/api/home/banners',
+        'platforms' => '/api/home/platforms',
         'best_sellers' => '/api/home/best-sellers',
         'deals' => '/api/home/deals',
     ];

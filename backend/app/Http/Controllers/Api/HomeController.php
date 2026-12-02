@@ -10,6 +10,7 @@ use App\Services\Home\BannerService;
 use App\Services\Home\BestSellersService;
 use App\Services\Home\DealsService;
 use App\Services\Home\HomeLayoutService;
+use App\Services\Home\PlatformShortcutsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -28,6 +29,11 @@ class HomeController extends Controller
     public function banners(BannerService $banners): AnonymousResourceCollection
     {
         return BannerResource::collection($banners->current());
+    }
+
+    public function platforms(PlatformShortcutsService $platforms): JsonResponse
+    {
+        return response()->json(['data' => $platforms->shortcuts()]);
     }
 
     public function bestSellers(Request $request, BestSellersService $bestSellers): AnonymousResourceCollection
