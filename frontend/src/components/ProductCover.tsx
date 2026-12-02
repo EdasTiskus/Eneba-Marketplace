@@ -11,13 +11,30 @@ type Props = {
 };
 
 // Shows the real cover if there is one and it loads; otherwise a generated
-// placeholder. So the catalog never depends on a third-party image CDN.
+// placeholder. So the catalog never depends on a third-party image CDN
+// (covers come from Steam's and eneba's CDNs, see ImageSeeder).
 export function ProductCover({ title, platform, imageUrl, size = 'card', showPlatform = true }: Props) {
-  const [imageFailed, setImageFailed] = useState(false);
+  // Remember WHICH url failed, not just "failed": if React reuses this
+  // component for another product (e.g. navigating between product pages),
+  // the new product's image still gets its own chance to load.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const className = `${styles.cover} ${size === 'large' ? styles.large : ''}`;
 
-  if (imageUrl && !imageFailed) {
-    return <img className={className} src={imageUrl} alt={title} onError={() => setImageFailed(true)} />;
+  if (imageUrl && imageUrl !== failedUrl) {
+    return (
+      <img
+        className={className}
+        src={imageUrl}
+        alt={title}
+        // Only download covers when they scroll near the screen.
+        loading={size === 'large' ? 'eager' : 'lazy'}
+        decoding="async"
+        // Don't tell the image CDNs which page the visitor is on. Both CDNs
+        // were tested to serve images without a Referer too.
+        referrerPolicy="no-referrer"
+        onError={() => setFailedUrl(imageUrl)}
+      />
+    );
   }
 
   return (
