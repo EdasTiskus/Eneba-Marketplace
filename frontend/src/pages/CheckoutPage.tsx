@@ -134,6 +134,13 @@ export function CheckoutPage() {
         </div>
       )}
       {error && error.code !== 'insufficient_stock' && error.status !== 422 && <p className={styles.alert}>{error.message}</p>}
+      {/* 422 on the cart itself (e.g. more than 10 keys); card errors show at their fields. */}
+      {error?.field('items') && (
+        <div className={styles.alert}>
+          <p>{error.field('items')}</p>
+          <Link to="/cart">Update your cart</Link>
+        </div>
+      )}
       {message && <p className={styles.alert}>{message}</p>}
 
       <form className={styles.card} onSubmit={pay}>

@@ -30,10 +30,19 @@ use Illuminate\Support\Facades\DB;
  *    paid order returns it unchanged.
  *  - No cron needed: an expired reservation simply counts as sellable again
  *    (ProductKey::sellable()), and paying checks the reservation is still ours.
+ *  - No hoarding: a user can hold at most MAX_PENDING_ORDERS unpaid orders of
+ *    at most MAX_KEYS_PER_ORDER keys, so one account can block at most 30
+ *    keys at a time (instead of the whole shop, order after order).
  */
 class CheckoutService
 {
     public const RESERVATION_MINUTES = 15;
+
+    /** Unpaid orders whose reservation is still running, per user. */
+    public const MAX_PENDING_ORDERS = 3;
+
+    /** Keys in one order, all lines together (checked in CreateOrderRequest). */
+    public const MAX_KEYS_PER_ORDER = 10;
 
     public function __construct(private readonly PaymentGateway $gateway) {}
 
@@ -139,6 +148,19 @@ class CheckoutService
 
     private function reserveAndCreate(User $user, array $items, string $idempotencyKey): Order
     {
+        // Lock this user's row first: two checkouts by the SAME user now run
+        // one after the other, so both can't see "2 pending" and create a 4th
+        // and 5th order. Other users aren't blocked (different rows).
+        User::query()->whereKey($user->getKey())->lockForUpdate()->first();
+
+        $pending = $user->orders()
+            ->where('status', OrderStatus::Pending->value)
+            ->where('reserved_until', '>', now())   // expired ones no longer hold keys
+            ->count();
+        if ($pending >= self::MAX_PENDING_ORDERS) {
+            throw new TooManyPendingOrdersException;
+        }
+
         // Current prices from the database (the client only sent ids + quantities).
         $offers = Offer::query()
             ->with(['product', 'seller'])

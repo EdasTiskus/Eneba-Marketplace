@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Checkout\CheckoutService;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -27,7 +29,17 @@ class CreateOrderRequest extends FormRequest
     {
         return [
             'idempotency_key' => ['required', 'uuid'],
-            'items' => ['required', 'array', 'min:1', 'max:'.CartQuoteRequest::MAX_LINES],
+            'items' => [
+                'required', 'array', 'min:1', 'max:'.CartQuoteRequest::MAX_LINES,
+                // A rule as a closure (like a lambda validator): the TOTAL
+                // number of keys, over all lines, is capped per order.
+                function (string $attribute, mixed $items, Closure $fail): void {
+                    $total = array_sum(array_map(fn ($i) => is_array($i) ? (int) ($i['quantity'] ?? 0) : 0, (array) $items));
+                    if ($total > CheckoutService::MAX_KEYS_PER_ORDER) {
+                        $fail('An order can contain at most '.CheckoutService::MAX_KEYS_PER_ORDER.' keys.');
+                    }
+                },
+            ],
             'items.*.offer_id' => ['required', 'integer', 'min:1', 'distinct'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.CartQuoteRequest::MAX_QUANTITY],
         ];

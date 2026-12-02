@@ -4,6 +4,7 @@ namespace Tests\Feature\Checkout;
 
 use App\Models\Order;
 use App\Models\ProductKey;
+use App\Services\Checkout\CheckoutService;
 use App\Services\Payments\FakePaymentGateway;
 use App\Services\Payments\PaymentCard;
 use App\Services\Payments\PaymentGateway;
@@ -204,6 +205,57 @@ class CheckoutTest extends TestCase
             ->assertJsonPath('data.0.status', 'pending')    // newest first
             ->assertJsonPath('data.1.status', 'paid')
             ->assertJsonPath('data.1.items.0.keys', null);  // keys only on the detail page
+    }
+
+    public function test_a_user_can_hold_at_most_three_pending_orders(): void
+    {
+        $buyer = $this->buyer();
+        Sanctum::actingAs($buyer);
+        $offer = $this->offerWithKeys(price: 1000, keys: 10);
+
+        $firstKey = (string) Str::uuid();
+        $first = $this->placeOrder([[$offer, 1]], $firstKey)->assertCreated()->json('data.id');
+        $this->placeOrder([[$offer, 1]])->assertCreated();
+        $this->placeOrder([[$offer, 1]])->assertCreated();
+
+        // A 4th unpaid order is refused, and reserves nothing.
+        $this->placeOrder([[$offer, 1]])
+            ->assertStatus(429)
+            ->assertJsonPath('code', 'too_many_pending_orders');
+        $this->assertSame(3, Order::count());
+        $this->assertSame(3, ProductKey::where('status', 'reserved')->count());
+
+        // A retry of an existing attempt is not a new order: still answered.
+        $this->placeOrder([[$offer, 1]], $firstKey)->assertOk();
+
+        // The limit is per user: someone else can still buy.
+        Sanctum::actingAs($this->buyer('other@example.com'));
+        $this->placeOrder([[$offer, 1]])->assertCreated();
+
+        // Paying one order frees a slot...
+        Sanctum::actingAs($buyer);
+        $this->postJson("/api/orders/{$first}/pay", self::SUCCESS_CARD)->assertOk();
+        $this->placeOrder([[$offer, 1]])->assertCreated();
+        $this->placeOrder([[$offer, 1]])->assertStatus(429);
+
+        // ...and so does expiry: expired reservations no longer hold keys.
+        $this->travel(CheckoutService::RESERVATION_MINUTES + 1)->minutes();
+        $this->placeOrder([[$offer, 1]])->assertCreated();
+    }
+
+    public function test_an_order_can_contain_at_most_ten_keys_in_total(): void
+    {
+        Sanctum::actingAs($this->buyer());
+        $a = $this->offerWithKeys(price: 1000, keys: 10);
+        $b = $this->offerWithKeys(price: 1000, keys: 10, title: 'Palworld');
+
+        // Each line is within the per-line limit, but together they are 11.
+        $this->placeOrder([[$a, 6], [$b, 5]])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.items.0', 'An order can contain at most 10 keys.');
+        $this->assertSame(0, ProductKey::where('status', 'reserved')->count());
+
+        $this->placeOrder([[$a, 5], [$b, 5]])->assertCreated();
     }
 
     public function test_validation(): void
